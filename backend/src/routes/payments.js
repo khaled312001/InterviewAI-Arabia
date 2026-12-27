@@ -12,6 +12,7 @@ import {
   PURCHASABLE_CODES, purchasablePlan, planList, computeExpiry, cycleSecondsFor,
 } from '../services/payments/plans.js';
 import * as easykash from '../services/payments/easykash.js';
+import * as stripe from '../services/payments/stripe.js';
 import { mockToken, mockTokenValid } from '../services/payments/mockToken.js';
 import { cfg } from '../services/secrets/store.js';
 import {
@@ -20,6 +21,34 @@ import {
 
 const router = Router();
 
+/**
+ * The gateway new checkouts go through, or null when none is ready.
+ *
+ * Stripe first: it is the one that offers Google Pay and Apple Pay. A payment
+ * already open stays with the gateway it was opened on — its row says which.
+ */
+function activeProvider() {
+  if (stripe.isConfigured()) return 'stripe';
+  if (easykash.isConfigured() || env.EASYKASH_MOCK) return 'easykash';
+  return null;
+}
+
+/**
+ * Is this request from the installed Android or iPhone app?
+ *
+ * React Native's HTTP stack announces itself as okhttp or CFNetwork; every
+ * browser, on a phone or not, starts with "Mozilla/". Decided here and not in
+ * the app so that the versions already installed obey it too. It guards a store
+ * rule, not money: someone who fakes the header just gets to pay.
+ */
+function isNativeApp(req) {
+  return !/^Mozilla\//.test(req.get('user-agent') || '');
+}
+
+function canBuy(req) {
+  return !isNativeApp(req) || Boolean(cfg('PAYMENTS_IN_APP'));
+}
+
 /* -------------------------------------------------------------------------
  * GET /api/payments/config — what the paywall renders.
  *
@@ -27,7 +56,7 @@ const router = Router();
  * landing page and the checkout can never advertise different numbers.
  * ---------------------------------------------------------------------- */
 
-router.get('/config', asyncHandler(async (_req, res) => {
+router.get('/config', asyncHandler(async (req, res) => {
   // The trial length belongs here even though it is not a plan: it is the
   // headline figure on the pricing page ("the first 10 minutes are free") and
   // it lives in app_settings, where an operator can change it — or zero it as
@@ -35,9 +64,14 @@ router.get('/config', asyncHandler(async (_req, res) => {
   // stops the landing page from hardcoding a number that has since moved.
   const trialSeconds = CFG.trial();
 
+  const provider = activeProvider();
+
   res.json({
-    provider: 'easykash',
-    enabled: easykash.isConfigured() || env.EASYKASH_MOCK,
+    provider: provider ?? 'easykash',
+    enabled: provider !== null && canBuy(req),
+    // Only EasyKash needs a mobile number; asking everyone for an Egyptian one
+    // would turn away the customers a card gateway is there to serve.
+    phoneRequired: provider !== 'stripe',
     mock: env.EASYKASH_MOCK,
     currency: 'EGP',
     // Rounded DOWN, like every other minute figure shown to a user: promising
@@ -69,7 +103,8 @@ router.post('/checkout', requireUser, paymentLimiter, asyncHandler(async (req, r
   const plan = purchasablePlan(planCode);
   if (!plan) throw new HttpError(400, 'هذه الباقة لم تعد متاحة / That plan is no longer available');
 
-  if (!easykash.isConfigured() && !env.EASYKASH_MOCK) {
+  const provider = activeProvider();
+  if (!provider || !canBuy(req)) {
     throw new HttpError(503, 'الدفع غير مفعّل حاليًا. تواصل مع الدعم / Payments are not enabled yet');
   }
 
@@ -77,12 +112,12 @@ router.post('/checkout', requireUser, paymentLimiter, asyncHandler(async (req, r
   if (!user) throw new HttpError(404, 'User not found');
 
   const mobile = easykash.normaliseEgyptianMobile(phone || user.phone);
-  if (!mobile) {
+  if (!mobile && provider !== 'stripe') {
     throw new HttpError(400, 'رقم الموبايل مطلوب لإتمام الدفع / A mobile number is required to pay', {
       field: 'phone',
     });
   }
-  if (phone && phone !== user.phone) {
+  if (phone && mobile && phone !== user.phone) {
     await prisma.user.update({ where: { id: user.id }, data: { phone: mobile } });
   }
 
@@ -92,7 +127,7 @@ router.post('/checkout', requireUser, paymentLimiter, asyncHandler(async (req, r
   const payment = await prisma.payment.create({
     data: {
       userId: user.id,
-      provider: 'easykash',
+      provider,
       reference,
       planCode: plan.code,
       amountCents: plan.amountCents,
@@ -102,13 +137,26 @@ router.post('/checkout', requireUser, paymentLimiter, asyncHandler(async (req, r
   });
 
   try {
-    const { redirectUrl, providerRef, raw } = await easykash.createPayment({
-      reference,
-      amountEgp: plan.amountCents / 100,
-      planLabel: `InterviewAI ${plan.labelEn}`,
-      customer: { name: user.name, email: user.email, phone: mobile },
-      redirectUrl: `${env.APP_URL.replace(/\/$/, '')}/api/payments/return?reference=${encodeURIComponent(reference)}`,
-    });
+    const site = env.APP_URL.replace(/\/$/, '');
+    const returnUrl = `${site}/api/payments/return?reference=${encodeURIComponent(reference)}`;
+    const customer = { name: user.name, email: user.email, phone: mobile };
+    const { redirectUrl, providerRef, raw } = provider === 'stripe'
+      ? await stripe.createPayment({
+        reference,
+        amountCents: plan.amountCents,
+        currency: payment.currency,
+        planLabel: `Interprova — ${plan.labelEn}`,
+        customer,
+        successUrl: returnUrl,
+        cancelUrl: `${site}/checkout?plan=${encodeURIComponent(plan.code)}`,
+      })
+      : await easykash.createPayment({
+        reference,
+        amountEgp: plan.amountCents / 100,
+        planLabel: `InterviewAI ${plan.labelEn}`,
+        customer,
+        redirectUrl: returnUrl,
+      });
 
     await prisma.payment.update({
       where: { id: payment.id },
@@ -261,6 +309,133 @@ router.post('/webhook', asyncHandler(async (req, res) => {
 }));
 
 /* ------------------------------------------------------------------ *
+ * Stripe
+ * ------------------------------------------------------------------ */
+
+/**
+ * Ask Stripe about a pending payment and act on the answer.
+ *
+ * The single way a Stripe payment is settled, whoever noticed first: the
+ * webhook, the customer's browser coming back, the status poll or the sweep.
+ * They can overlap; fulfilment is safe to enter twice (see the row lock in
+ * activateSubscription and the unique ledger key in grantPackMinutes).
+ *
+ * @returns {Promise<string>} the payment's status after the check
+ */
+async function settleStripePayment(payment) {
+  if (payment.provider !== 'stripe' || payment.status !== 'pending') return payment.status;
+  // Set when the session was created; without it there is nothing to look up.
+  if (!payment.providerTxnId?.startsWith('cs_')) return payment.status;
+
+  const session = await stripe.retrieveSession(payment.providerTxnId);
+
+  if (session.isExpired) {
+    await prisma.payment.updateMany({
+      where: { id: payment.id, status: 'pending' },
+      data: { status: 'expired', failureReason: 'checkout_expired' },
+    });
+    return 'expired';
+  }
+  if (!session.isPaid) return 'pending';
+
+  // Paid, but not for what was sold. Not retried and not credited: someone has
+  // to look at it, so it is stamped with the reason and logged.
+  const problem = session.reference !== payment.reference ? 'reference_mismatch'
+    : session.currency !== payment.currency ? `currency_mismatch:${session.currency}`
+      : session.amountCents < payment.amountCents ? `amount_mismatch:${session.amountCents}<${payment.amountCents}`
+        : env.isProd && !session.livemode ? 'test_mode_payment'
+          : null;
+  if (problem) {
+    logger.error('Stripe payment does not match its checkout', { reference: payment.reference, problem });
+    await prisma.payment.updateMany({
+      where: { id: payment.id, status: 'pending' },
+      data: { status: 'failed', failureReason: problem, rawPayload: JSON.stringify(session.raw) },
+    });
+    return 'failed';
+  }
+
+  await fulfil({ payment, parsed: session, body: session.raw });
+  const settled = await prisma.payment.findUnique({ where: { id: payment.id }, select: { status: true } });
+  return settled?.status ?? payment.status;
+}
+
+/** For the paths a customer is waiting on: an outage at Stripe is not an error here. */
+async function trySettleStripe(payment) {
+  try {
+    return await settleStripePayment(payment);
+  } catch (err) {
+    logger.warn('Stripe payment check failed; the sweep will retry', {
+      reference: payment.reference, message: err.message,
+    });
+    return payment.status;
+  }
+}
+
+/**
+ * Settle payments nobody came back for — the tab closed on Stripe's page, the
+ * phone locked. A session lives two hours, so by three every one of them is
+ * either paid or expired; the two-day window only covers a long outage.
+ */
+export async function sweepStripePayments({ limit = 50 } = {}) {
+  if (!stripe.isConfigured()) return { stripeChecked: 0, stripeSettled: 0 };
+  const now = Date.now();
+  const pending = await prisma.payment.findMany({
+    where: {
+      provider: 'stripe',
+      status: 'pending',
+      createdAt: { gt: new Date(now - 48 * 3600_000), lt: new Date(now - 2 * 60_000) },
+    },
+    orderBy: { createdAt: 'desc' },
+    take: limit,
+  });
+  let settled = 0;
+  for (const payment of pending) {
+    if (await trySettleStripe(payment) === 'paid') settled += 1;
+  }
+  return { stripeChecked: pending.length, stripeSettled: settled };
+}
+
+/**
+ * Optional: makes crediting immediate when the browser never returns, and is
+ * the only way a refund made in the Stripe dashboard reaches us by itself.
+ *
+ * The body supplies an id and nothing more. A non-2xx is returned when a check
+ * could not be completed, because Stripe then delivers the event again.
+ */
+router.post('/stripe/webhook', asyncHandler(async (req, res) => {
+  if (!stripe.isConfigured() || !stripe.canVerifyWebhooks()) return res.json({ ok: true, ignored: true });
+  if (!stripe.verifySignature(req.rawBody, req.get('stripe-signature'))) {
+    logger.warn('Stripe webhook rejected: bad signature');
+    throw new HttpError(400, 'Invalid signature');
+  }
+
+  const type = String(req.body?.type || '');
+  const object = req.body?.data?.object ?? {};
+
+  if (type.startsWith('checkout.session.') && object.id) {
+    const payment = await prisma.payment.findFirst({
+      where: { provider: 'stripe', reference: String(object.client_reference_id || '') },
+    });
+    if (!payment) return res.json({ ok: true, handled: 'unknown_reference' });
+    return res.json({ ok: true, handled: await settleStripePayment(payment) });
+  }
+
+  if (type === 'charge.refunded' && object.id) {
+    const charge = await stripe.retrieveCharge(String(object.id));
+    // A partial refund is a goodwill gesture, not a return of the product.
+    if (!charge.fullyRefunded || !charge.paymentIntent) return res.json({ ok: true, handled: 'partial_refund' });
+    const payment = await prisma.payment.findFirst({
+      where: { provider: 'stripe', providerTxnId: charge.paymentIntent, status: 'paid' },
+    });
+    if (!payment) return res.json({ ok: true, handled: 'nothing_to_refund' });
+    await handleRefund(payment, charge.raw);
+    return res.json({ ok: true, handled: 'refund' });
+  }
+
+  res.json({ ok: true, ignored: true });
+}));
+
+/* ------------------------------------------------------------------ *
  * Fulfilment
  * ------------------------------------------------------------------ */
 
@@ -325,6 +500,13 @@ async function grantPackMinutes({ payment, plan, parsed, body }) {
   // The double-credit direction was already safe (`payment:<id>` is a unique
   // ledger key); this closes the under-credit direction.
   const result = await prisma.$transaction(async (tx) => {
+    // Same lock and re-check as activateSubscription: notices of one payment
+    // arriving together queue here, and the later ones find it already done
+    // instead of failing on the ledger key and reporting it as unpaid.
+    await lockUser(tx, payment.userId);
+    const fresh = await tx.payment.findUnique({ where: { id: payment.id }, select: { status: true } });
+    if (fresh?.status === 'paid' || fresh?.status === 'refunded') return { granted: 0, duplicate: true };
+
     const granted = await grantSeconds({
       userId: payment.userId,
       seconds: plan.grantSeconds,
@@ -381,6 +563,12 @@ async function activateSubscription({ payment, plan: known, parsed, body }) {
     // the read with the write is what makes that guarantee hold.
     await lockUser(tx, payment.userId);
 
+    // Two notices of ONE payment (the browser returning while the webhook
+    // lands) reach here together. Whoever got the lock second must not extend
+    // the expiry again.
+    const fresh = await tx.payment.findUnique({ where: { id: payment.id }, select: { status: true } });
+    if (fresh?.status === 'paid' || fresh?.status === 'refunded') return;
+
     const current = await tx.subscription.findFirst({
       where: { userId: payment.userId, status: 'active' },
       orderBy: { expiresAt: 'desc' },
@@ -395,7 +583,7 @@ async function activateSubscription({ payment, plan: known, parsed, body }) {
       where: { providerRef: payment.reference },
       create: {
         userId: payment.userId,
-        provider: 'easykash',
+        provider: payment.provider,
         providerRef: payment.reference,
         planCode: plan.code,
         status: 'active',
@@ -451,6 +639,7 @@ async function activateSubscription({ payment, plan: known, parsed, body }) {
     });
   }
 
+  if (!activated) return;
   logger.info('Subscription activated', {
     userId: payment.userId.toString(),
     plan: plan.code,
@@ -541,7 +730,8 @@ router.get('/return', asyncHandler(async (req, res) => {
 
   // The webhook is the source of truth and may not have landed yet, so the
   // client polls /subscriptions/status rather than trusting this redirect.
-  const status = payment?.status ?? 'unknown';
+  // Stripe can be asked directly, so its customers usually land on the result.
+  const status = payment ? await trySettleStripe(payment) : 'unknown';
   // /checkout, not /subscription. There has never been a page at /subscription
   // on this origin — the web app lives under /app and has no route by that name
   // — so every customer the gateway sent back landed on a 404 right after
@@ -562,7 +752,7 @@ router.get('/status/:reference', requireUser, asyncHandler(async (req, res) => {
   if (!payment || payment.userId !== req.userId) throw new HttpError(404, 'Payment not found');
   res.json({
     reference: payment.reference,
-    status: payment.status,
+    status: await trySettleStripe(payment),
     planCode: payment.planCode,
     amountEgp: payment.amountCents / 100,
     paidAt: payment.paidAt,

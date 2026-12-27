@@ -138,7 +138,14 @@ export function createApp() {
   }));
 
   app.use(compression());
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({
+    limit: '1mb',
+    // Stripe signs the exact bytes it sent; the parsed body cannot reproduce
+    // them. Kept for that one route only.
+    verify: (req, _res, buf) => {
+      if (req.originalUrl.startsWith('/api/payments/stripe/webhook')) req.rawBody = buf;
+    },
+  }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
   // Request id for correlating a user-reported error with a log line.
@@ -191,6 +198,8 @@ export function createApp() {
         EASYKASH_ENABLED: env.EASYKASH_ENABLED,
         EASYKASH_MOCK: env.EASYKASH_MOCK,
         EASYKASH_WEBHOOK_SECRET: { set: set(env.EASYKASH_WEBHOOK_SECRET) },
+        STRIPE_ENABLED: env.STRIPE_ENABLED,
+        STRIPE_SECRET_KEY: { set: set(env.STRIPE_SECRET_KEY) },
         CORS_ORIGINS: { count: env.corsOrigins.length },
         CRON_SECRET: { set: set(env.CRON_SECRET) },
       },

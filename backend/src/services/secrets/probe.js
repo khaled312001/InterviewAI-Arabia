@@ -61,6 +61,18 @@ const PROBES = {
   },
 
   /**
+   * Lists one checkout session: the resource the payment path uses, so a
+   * restricted key missing that permission fails here and not on a customer.
+   */
+  async STRIPE_SECRET_KEY(value) {
+    const res = await fetchWithTimeout('https://api.stripe.com/v1/checkout/sessions?limit=1', {
+      headers: { Authorization: `Bearer ${value}` },
+    });
+    await res.arrayBuffer().catch(() => {});
+    return { ...fromStatus(res.status), status: res.status };
+  },
+
+  /**
    * reCAPTCHA has no "is this secret valid" endpoint, but siteverify answers
    * the question for free: it always returns HTTP 200, and distinguishes a bad
    * SECRET from a bad RESPONSE in `error-codes`. So a deliberately junk

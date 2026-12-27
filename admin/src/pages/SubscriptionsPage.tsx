@@ -64,6 +64,7 @@ const PROVIDER_OPTIONS = [
   { value: '', label: 'كل المصادر' },
   { value: 'manual', label: 'منح يدوية' },
   { value: 'easykash', label: 'EasyKash' },
+  { value: 'stripe', label: 'Stripe' },
   { value: 'paymob', label: 'Paymob' },
   { value: 'google_play', label: 'Google Play' },
 ];

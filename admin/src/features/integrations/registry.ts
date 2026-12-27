@@ -70,6 +70,30 @@ export const CREDENTIAL_COPY: Record<string, CredentialCopy> = {
     help: 'الوسائل التي تظهر للعميل على صفحة الدفع، مفصولة بفواصل. مثال: CARD,FAWRY,WALLET',
   },
 
+  /* ------------------------------ Stripe ------------------------------ */
+  STRIPE_SECRET_KEY: {
+    labelAr: 'مفتاح Stripe السرّي',
+    help: 'بمجرد حفظه يُفتح الدفع بالبطاقة و Google Pay و Apple Pay على الموقع. يُقبل المفتاح الحيّ فقط (sk_live_ أو rk_live_).',
+    whereAr: 'dashboard.stripe.com ← Developers ← API keys ← Create secret key',
+    caution: 'لا تلصق المفتاح العام (pk_live_) هنا، ولا ترسل المفتاح السرّي في محادثة. إن تسرّب فألغِه من Stripe واحفظ مفتاحًا جديدًا.',
+  },
+  STRIPE_WEBHOOK_SECRET: {
+    labelAr: 'سرّ إشعارات Stripe (اختياري)',
+    help: 'بدونه يعمل الدفع كاملًا: الخادم يسأل Stripe بنفسه عند عودة العميل وكل خمس دقائق. وجوده يجعل الاسترداد من لوحة Stripe يسحب الدقائق تلقائيًا.',
+    whereAr: 'dashboard.stripe.com ← Developers ← Webhooks ← ‎https://interprova.com/api/payments/stripe/webhook‎ ← Signing secret',
+  },
+  STRIPE_ENABLED: {
+    labelAr: 'تفعيل Stripe',
+    help: 'عند الإيقاف لا تُفتح عمليات دفع جديدة عبر Stripe حتى لو كان المفتاح محفوظًا.',
+  },
+  PAYMENTS_IN_APP: {
+    labelAr: 'السماح بالدفع من داخل تطبيق الموبايل',
+    help: 'متوقف افتراضيًا. العميل يدفع من متصفح الموبايل على الموقع وتظهر الدقائق في التطبيق بنفس الحساب.',
+    caution:
+      'متجر Google Play و App Store يشترطان نظام الدفع الخاص بهما للمنتجات الرقمية في أغلب الدول. '
+      + 'تشغيل هذا الخيار قد يؤدي إلى إيقاف التطبيق من المتجر.',
+  },
+
   /* -------------------------------- AI -------------------------------- */
   AI_ENABLED: {
     labelAr: 'تفعيل الذكاء الاصطناعي',
@@ -205,26 +229,32 @@ export interface IntegrationPageSpec {
 
 export const PAYMENTS_PAGE: IntegrationPageSpec = {
   group: 'payments',
-  titleAr: 'تكامل الدفع — EasyKash',
+  titleAr: 'تكامل الدفع — Stripe و EasyKash',
   descriptionAr: 'بيانات اعتماد بوابة الدفع والإعدادات التي يقرأها الخادم عند كل عملية.',
   noteAr:
     'الأسرار تُخزَّن مشفّرة ولا تُعاد أبدًا من الخادم. ما تراه هنا هو آخر أربعة أحرف فقط، وهو ما يكفي للتأكد من المفتاح المُثبَّت.',
   sections: [
     {
+      id: 'stripe',
+      labelAr: 'Stripe — بطاقات و Google Pay و Apple Pay',
+      description: 'المفتاح السرّي وحده يكفي لفتح الدفع. إن كانت البوابتان مهيّأتين تُستخدم Stripe.',
+      keys: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_ENABLED', 'PAYMENTS_IN_APP'],
+    },
+    {
       id: 'credentials',
-      labelAr: 'بيانات الاعتماد',
+      labelAr: 'EasyKash — بيانات الاعتماد',
       description: 'قيم سرّية. تُكتب ولا تُقرأ.',
       keys: ['EASYKASH_API_KEY', 'EASYKASH_WEBHOOK_SECRET'],
     },
     {
       id: 'connection',
-      labelAr: 'الاتصال',
+      labelAr: 'EasyKash — الاتصال',
       description: 'عناوين الواجهة وحالة التفعيل.',
       keys: ['EASYKASH_ENABLED', 'EASYKASH_BASE_URL', 'EASYKASH_PAY_PATH', 'EASYKASH_PAYMENT_OPTIONS'],
     },
     {
       id: 'signature',
-      labelAr: 'التحقق من الإشعارات',
+      labelAr: 'EasyKash — التحقق من الإشعارات',
       description: 'كيف يتحقق الخادم من أن الإشعار قادم فعلًا من EasyKash.',
       keys: ['EASYKASH_SIGNATURE_HEADER', 'EASYKASH_SIGNATURE_ALGO', 'EASYKASH_SIGNATURE_FIELDS'],
     },

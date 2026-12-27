@@ -576,7 +576,7 @@ export default {
       },
       payment: {
         q: 'How does payment work?',
-        a: 'Through EasyKash, by card, e-wallet, or Fawry. Your card details never touch our servers and we never store them.',
+        a: 'By card, Google Pay or Apple Pay, on a secure payment page. Your card details never touch our servers and we never store them.',
       },
       cancel: {
         q: 'What happens if I cancel?',
@@ -584,7 +584,7 @@ export default {
       },
     },
 
-    trustSecure: 'Secure payment via EasyKash',
+    trustSecure: 'Secure card & Google Pay checkout',
     trustNoCard: 'We never store your card',
     trustNoExpiry: 'Pack minutes never expire',
     footerNote: 'Minutes land the moment payment clears',

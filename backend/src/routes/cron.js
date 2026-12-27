@@ -24,6 +24,7 @@ import {
 } from '../services/maintenance.js';
 import { runDueSources, pruneJobs } from '../services/jobs/ingest.js';
 import { runJobAlerts } from '../services/career/alerts.js';
+import { sweepStripePayments } from './payments.js';
 
 const router = Router();
 
@@ -68,13 +69,14 @@ router.all('/daily', asyncHandler(async (_req, res) => {
   const cycles = await grantSubscriptionCycles();
   const swept = await sweepAbandonedMeetings();
   const reconciled = await reconcileBalances();
+  const card = await sweepStripePayments();
   // Folded in for the same reason as the rest: a deployment whose only
   // scheduler is a once-a-day pinger must still send them. WHEN it sends them
   // is then the operator's choice of hour, not ours — schedule this route for
   // the middle of the day, not the middle of the night.
   const reminded = await remindDormantTrials();
   const result = {
-    ...expired, ...tokens, ...cycles, ...lapsed, ...swept, ...reconciled, ...reminded,
+    ...expired, ...tokens, ...cycles, ...lapsed, ...swept, ...reconciled, ...card, ...reminded,
   };
   logger.info('Cron: daily', { ...result, ms: Date.now() - started });
   res.json({ ok: true, ...result });

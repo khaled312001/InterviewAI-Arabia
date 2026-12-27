@@ -26,6 +26,8 @@
  * @property {string[]} [allowedHosts] For type 'url': registrable domains this URL may
  *                                   point at (the domain itself or any subdomain).
  *                                   REQUIRED for any URL the server sends a secret to.
+ * @property {RegExp} [pattern]      For type 'secret': the shape the provider's keys have.
+ * @property {string} [patternHint]  What to say when it does not match.
  */
 
 /** @type {CredentialDef[]} */
@@ -65,6 +67,33 @@ export const CREDENTIALS = [
   },
   { key: 'EASYKASH_SIGNATURE_FIELDS', group: 'payments', type: 'csv', secret: false },
   { key: 'EASYKASH_PAYMENT_OPTIONS', group: 'payments', type: 'csv', secret: false },
+
+  /* ------------------------------ Stripe ------------------------------ */
+  /*
+   * No base-URL setting, on purpose: the secret key is sent to a constant host
+   * (services/payments/stripe.js), so nothing here can redirect it.
+   */
+  { key: 'PAYMENTS_IN_APP', group: 'payments', type: 'boolean', secret: false },
+  { key: 'STRIPE_ENABLED', group: 'payments', type: 'boolean', secret: false },
+  {
+    key: 'STRIPE_SECRET_KEY',
+    group: 'payments',
+    type: 'secret',
+    secret: true,
+    testable: true,
+    // The publishable key (pk_…) sits next to this one in the Stripe dashboard
+    // and is the usual wrong paste; a test key would sell minutes for nothing.
+    pattern: /^(sk|rk)_live_[A-Za-z0-9]+$/,
+    patternHint: 'Must be a live secret key starting with sk_live_ or rk_live_',
+  },
+  {
+    key: 'STRIPE_WEBHOOK_SECRET',
+    group: 'payments',
+    type: 'secret',
+    secret: true,
+    pattern: /^whsec_[A-Za-z0-9+/=]+$/,
+    patternHint: 'Must be a webhook signing secret starting with whsec_',
+  },
 
   /* -------------------------------- AI -------------------------------- */
   { key: 'AI_ENABLED', group: 'ai', type: 'boolean', secret: false },
@@ -301,6 +330,7 @@ export function validateValue(def, value) {
     case 'secret':
       if (v.length < 8) throw new Error('Secret looks too short to be valid');
       if (/\s/.test(v)) throw new Error('Secret must not contain whitespace');
+      if (def.pattern && !def.pattern.test(v)) throw new Error(def.patternHint);
       return v;
     case 'text':
     default:

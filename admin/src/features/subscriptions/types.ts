@@ -6,7 +6,7 @@
  */
 
 export type SubscriptionStatus = 'pending' | 'active' | 'expired' | 'cancelled' | 'refunded';
-export type PaymentProvider = 'easykash' | 'paymob' | 'google_play' | 'manual';
+export type PaymentProvider = 'easykash' | 'stripe' | 'paymob' | 'google_play' | 'manual';
 
 /** The joined account. `plan`/`premiumUntil` are the entitlement mirror. */
 export interface SubscriptionUser {

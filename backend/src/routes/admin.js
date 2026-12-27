@@ -1241,7 +1241,7 @@ router.delete('/questions/:id', requireAdmin('super_admin', 'content_editor'), a
 /* ---------------------------  subscriptions  --------------------------- */
 
 const SUBSCRIPTION_STATUSES = ['pending', 'active', 'expired', 'cancelled', 'refunded'];
-const PAYMENT_PROVIDERS = ['easykash', 'paymob', 'google_play', 'manual'];
+const PAYMENT_PROVIDERS = ['easykash', 'stripe', 'paymob', 'google_play', 'manual'];
 
 /**
  * Codes a subscription row may legitimately be labelled with, plus 'manual'.

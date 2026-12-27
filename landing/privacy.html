@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>سياسة الخصوصية — Interprova | Privacy Policy</title>
-<meta name="description" content="سياسة خصوصية تطبيق Interprova: ما البيانات التي نجمعها فعلاً، ولماذا، ومع من تُشارَك (Anthropic وGoogle وGroq وMicrosoft وEasyKash)، وكم تبقى محفوظة، وكيف تطلب حذف حسابك. مكتوبة بمراجعة الشيفرة المصدرية.">
+<meta name="description" content="سياسة خصوصية تطبيق Interprova: ما البيانات التي نجمعها فعلاً، ولماذا، ومع من تُشارَك (Anthropic وGoogle وGroq وMicrosoft وStripe)، وكم تبقى محفوظة، وكيف تطلب حذف حسابك. مكتوبة بمراجعة الشيفرة المصدرية.">
 <meta name="keywords" content="سياسة الخصوصية, Interprova, Interprova, حذف الحساب, privacy policy, data deletion, Egypt PDPL">
 <meta name="author" content="Interprova">
 <meta name="robots" content="index, follow, max-snippet:-1">
@@ -380,8 +380,8 @@ tbody td:first-child{color:var(--text);font-weight:700}
 
     <div class="meta">
       <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
-        <span data-l="ar">آخر تحديث: <time datetime="2026-10-16">١٦ أكتوبر ٢٠٢٦</time></span>
-        <span data-l="en">Last updated: <time datetime="2026-10-16">16 October 2026</time></span></span>
+        <span data-l="ar">آخر تحديث: <time datetime="2026-12-27">٢٧ ديسمبر ٢٠٢٦</time></span>
+        <span data-l="en">Last updated: <time datetime="2026-12-27">27 December 2026</time></span></span>
       <span><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
         <span data-l="ar">تسري على تطبيق أندرويد، وتطبيق الويب، والموقع</span>
         <span data-l="en">Applies to the Android app, the web app and this website</span></span>
@@ -882,22 +882,21 @@ tbody td:first-child{color:var(--text);font-weight:700}
     <div data-l="ar">
       <p>
         الخدمة مجانية في أساسها، ولا نطلب أي بيانات دفع إلا إذا اخترت أنت شراء اشتراك مميّز. تتم
-        المعالجة عبر <strong>بوابة EasyKash المصرية</strong>.
+        المعالجة عبر <strong>بوابة Stripe</strong> بالبطاقة أو Google Pay أو Apple Pay.
       </p>
       <div class="callout">
         <div class="ct"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> لا نرى بيانات بطاقتك</div>
         <p>
           <strong>لا تمرّ بيانات بطاقتك البنكية بخوادمنا ولا تُخزَّن لدينا مطلقاً.</strong> تُدخِلها
-          مباشرةً في صفحة الدفع المستضافة لدى EasyKash، وهي وحدها من يعالجها.
+          مباشرةً في صفحة الدفع المستضافة لدى Stripe، أو تدفع من محفظة Google Pay أو Apple Pay على الصفحة نفسها.
         </p>
       </div>
-      <p>ما يخرج منّا إلى EasyKash عند كل عملية شراء: <strong>اسمك، وبريدك الإلكتروني، ورقم هاتفك</strong>، والمبلغ، واسم الباقة، ورقم مرجعي داخلي.</p>
+      <p>ما يخرج منّا إلى Stripe عند كل عملية شراء: <strong>بريدك الإلكتروني</strong>، والمبلغ، واسم الباقة، ورقم مرجعي داخلي. وما تُدخله أنت في صفحة الدفع يصل إلى Stripe مباشرةً.</p>
       <p>ما نحفظه نحن عن العملية:</p>
       <ul>
         <li>سجلّ دفع يتضمّن الرقم المرجعي، ومُعرِّف العملية لدى البوابة، واسم الباقة، والمبلغ، والعملة، والحالة، ووسيلة الدفع، وسبب الفشل إن وُجد، وتواريخ الدفع والاسترداد.</li>
-        <li><strong>الاستجابة الخام من البوابة</strong> كما وصلت (حتى ٦٠ كيلوبايت من بيانات JSON). قد تتضمّن بيانات وصفية عن وسيلة الدفع ومُعرِّفات تعيدها البوابة؛ نحن نحفظها كما هي دون ترشيح.</li>
+        <li>ملخّصًا لحالة العملية لدى البوابة: مُعرِّفاتها، والمبلغ، والعملة، والحالة. لا يتضمّن رقم بطاقتك ولا اسم حاملها.</li>
         <li>سجلّ الاشتراك: الباقة، والحالة، وتاريخ البدء والانتهاء.</li>
-        <li>نسخة من كل إشعار (webhook) تصلنا من البوابة، وتُحفَظ <strong>قبل</strong> التحقّق من صحّتها لمنع تكرار احتساب العملية ولأغراض التتبّع الفني. تُحفَظ حتى الإشعارات المرفوضة أو المزوّرة.</li>
       </ul>
       <p>
         سجلّات الدفع مستندات مالية، ونحتفظ بها ولو حُذف حسابك، بالقدر الذي تفرضه علينا الالتزامات
@@ -908,23 +907,22 @@ tbody td:first-child{color:var(--text);font-weight:700}
     <div data-l="en">
       <p>
         The service is free at its core, and we ask for no payment data unless you choose to buy a
-        premium subscription. Payments are processed by <strong>EasyKash</strong>, an Egyptian
-        payment gateway.
+        premium subscription. Payments are processed by <strong>Stripe</strong>, by card,
+        Google Pay or Apple Pay.
       </p>
       <div class="callout">
         <div class="ct"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> We never see your card details</div>
         <p>
           <strong>Your card details never pass through our servers and are never stored by us.</strong>
-          You enter them directly on EasyKash's hosted checkout page, and EasyKash alone processes them.
+          You enter them directly on Stripe's hosted checkout page, or pay from Google Pay or Apple Pay on that same page.
         </p>
       </div>
-      <p>What leaves us for EasyKash on every purchase: <strong>your name, your email address and your phone number</strong>, the amount, the plan label, and an internal reference number.</p>
+      <p>What leaves us for Stripe on every purchase: <strong>your email address</strong>, the amount, the plan label, and an internal reference number. Whatever you type on the payment page goes to Stripe directly.</p>
       <p>What we store about the transaction:</p>
       <ul>
         <li>A payment record holding the reference, the gateway's transaction id, the plan code, amount, currency, status, method, failure reason if any, and the paid/refunded timestamps.</li>
-        <li><strong>The gateway's raw response</strong> exactly as received (up to 60 KB of JSON). It may include payment-method metadata and identifiers the gateway echoes back; we store it unfiltered.</li>
+        <li>A summary of the transaction as the gateway reports it: its identifiers, amount, currency and status. It holds neither your card number nor the cardholder's name.</li>
         <li>A subscription record: plan, status, start and expiry dates.</li>
-        <li>A copy of every webhook notification the gateway sends us, stored <strong>before</strong> it is validated, to prevent a replayed callback granting a second month and for technical forensics. Rejected and forged callbacks are stored too.</li>
       </ul>
       <p>
         Payment records are financial documents. We retain them even if your account is deleted, to the
@@ -1047,7 +1045,7 @@ tbody td:first-child{color:var(--text);font-weight:700}
             <tr><td>Google (تسجيل الدخول)<br><small>اختياري تماماً</small></td><td>لا يصلها منّا شيء. أنت من يسجّل الدخول لدى جوجل مباشرةً، فيعرف جوجل — كما في أي موقع آخر — أنك دخلت إلى Interprova. ما يصلنا نحن هو رمز موقّع يحمل مُعرِّفك وبريدك وصورتك.</td><td>التحقّق من هويتك دون كلمة مرور. لا يظهر هذا السطر إلا إن اخترت الدخول بجوجل.</td></tr>
             <tr><td>Deepgram<br><small>الولايات المتحدة</small></td><td>صوت الميكروفون أثناء جلسة المساعد المباشر، يُرسَل مباشرةً من جهازك. لا يصلها بريدك ولا مُعرِّف حسابك.</td><td>تحويل المقابلة إلى نص لحظياً للمساعد المباشر.</td></tr>
             <tr><td>Google (واجهات Calendar و Tasks)<br><small>فقط إذا ربطت حسابك</small></td><td>طلبات تتم بإذنك لقراءة أحداثك ومهامك وإنشائها.</td><td>ميزات التقويم الموضّحة في البند ٤.٦.</td></tr>
-            <tr><td>EasyKash<br><small>مصر</small></td><td>اسمك، وبريدك، ورقم هاتفك، والمبلغ، واسم الباقة، ورقم مرجعي.</td><td>معالجة الدفع والاسترداد. لا يصل إلينا رقم بطاقتك.</td></tr>
+            <tr><td>Stripe<br><small>أيرلندا والولايات المتحدة</small></td><td>بريدك، والمبلغ، واسم الباقة، ورقم مرجعي، وما تُدخله في صفحة الدفع.</td><td>معالجة الدفع والاسترداد. لا يصل إلينا رقم بطاقتك.</td></tr>
             <tr><td>مزوّدو الاستضافة<br><small>Hostinger و Vercel</small></td><td>قاعدة البيانات كاملةً، وسجلّات الخوادم، وحركة الطلبات.</td><td>تشغيل الخوادم وقاعدة البيانات وتوصيل الخدمة إليك.</td></tr>
             <tr><td>Google Fonts<br><small>الموقع التعريفي فقط</small></td><td>عنوان IP ونوع المتصفح لزائر الصفحة الرئيسية.</td><td>تحميل خط الواجهة. لا يسري على صفحات السياسات.</td></tr>
           </tbody>
@@ -1079,7 +1077,7 @@ tbody td:first-child{color:var(--text);font-weight:700}
             <tr><td>Google (sign-in)<br><small>entirely optional</small></td><td>Nothing goes to them from us. You sign in with Google directly, so Google knows — as it would for any other site — that you signed in to Interprova. What comes back to us is a signed token carrying your subject id, your email and your picture.</td><td>Verifying your identity without a password. This row applies only if you choose to sign in with Google.</td></tr>
             <tr><td>Deepgram<br><small>United States</small></td><td>Your microphone audio during a Live Assistant session, streamed directly from your device. Not your email or account id.</td><td>Transcribing the interview in real time for the Live Assistant.</td></tr>
             <tr><td>Google (Calendar and Tasks APIs)<br><small>only if you connect</small></td><td>Requests made with your permission to read and create your events and tasks.</td><td>The calendar features described in 4.6.</td></tr>
-            <tr><td>EasyKash<br><small>Egypt</small></td><td>Your name, email, phone number, the amount, the plan label and a reference number.</td><td>Processing payments and refunds. Your card number never reaches us.</td></tr>
+            <tr><td>Stripe<br><small>Ireland and United States</small></td><td>Your email, the amount, the plan label, a reference number, and what you enter on the payment page.</td><td>Processing payments and refunds. Your card number never reaches us.</td></tr>
             <tr><td>Hosting providers<br><small>Hostinger and Vercel</small></td><td>The entire database, server logs and all request traffic.</td><td>Running the servers and database and delivering the service to you.</td></tr>
             <tr><td>Google Fonts<br><small>marketing site only</small></td><td>The IP address and user agent of a visitor to the home page.</td><td>Loading the interface font. Does not apply to these policy pages.</td></tr>
           </tbody>

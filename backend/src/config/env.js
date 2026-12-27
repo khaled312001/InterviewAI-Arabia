@@ -103,6 +103,21 @@ const schema = z.object({
   ]),
   EASYKASH_PAYMENT_OPTIONS: csv(['CARD', 'FAWRY', 'WALLET']),
 
+  /**
+   * Whether the phone apps may open the payment page. Off: the Google Play
+   * listing declares no purchases inside the app, and both stores require their
+   * own billing for digital goods in most countries. Phones still pay — in the
+   * browser, on the website, into the same account.
+   */
+  PAYMENTS_IN_APP: bool(false),
+
+  /* ----------------------------- Stripe ----------------------------- */
+  /** On by default: with no key stored it does nothing, and saving the key is
+   *  then the single step that opens card and Google Pay checkout. */
+  STRIPE_ENABLED: bool(true),
+  STRIPE_SECRET_KEY: z.string().optional().default(''),
+  STRIPE_WEBHOOK_SECRET: z.string().optional().default(''),
+
   /* ----------------------------- misc ------------------------------- */
   CORS_ORIGINS: csv(['http://localhost:5173', 'http://localhost:8081']),
   FREE_DAILY_QUESTION_LIMIT: z.coerce.number().int().positive().default(5),

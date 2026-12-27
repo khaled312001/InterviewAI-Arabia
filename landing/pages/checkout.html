@@ -1,8 +1,8 @@
 <!-- {
   "titleAr": "الدفع",
   "titleEn": "Checkout",
-  "descAr": "اشترِ باقة دقائق أو اشتراكًا في Interprova بالجنيه المصري. ادفع بالبطاقة أو المحفظة الإلكترونية أو فوري عبر بوابة EasyKash الآمنة.",
-  "descEn": "Buy an Interprova minute pack or subscription in Egyptian pounds. Pay by card, mobile wallet or Fawry through the secure EasyKash gateway."
+  "descAr": "اشترِ باقة دقائق أو اشتراكًا في Interprova بالجنيه المصري. ادفع بالبطاقة أو Google Pay أو Apple Pay على صفحة دفع آمنة.",
+  "descEn": "Buy an Interprova minute pack or subscription in Egyptian pounds. Pay by card, Google Pay or Apple Pay on a secure payment page."
 } -->
 <section class="phero">
   <div class="wrap">
@@ -109,7 +109,8 @@
       </fieldset>
 
       <!-- 3 ── phone ────────────────────────────────────────────── -->
-      <fieldset class="co-step">
+      <!-- Hidden when the live config says the gateway needs no number. -->
+      <fieldset class="co-step" id="co-phone-step">
         <legend><span class="co-n">3</span>
           <span data-l="ar">رقم الموبايل</span><span data-l="en">Mobile number</span></legend>
         <div>
@@ -155,12 +156,15 @@
 
       <div class="co-card">
         <h3><span data-l="ar">طرق الدفع المقبولة</span><span data-l="en">Accepted payment methods</span></h3>
-        <ul class="co-methods">
-          <li><span data-l="ar">بطاقات فيزا وماستركارد وميزة</span><span data-l="en">Visa, Mastercard and Meeza cards</span></li>
-          <li><span data-l="ar">المحافظ الإلكترونية (فودافون كاش وغيرها)</span><span data-l="en">Mobile wallets (Vodafone Cash and others)</span></li>
-          <li><span data-l="ar">إنستاباي</span><span data-l="en">InstaPay</span></li>
-          <li><span data-l="ar">الدفع النقدي عبر فوري</span><span data-l="en">Cash through Fawry</span></li>
+        <ul class="co-methods" id="co-methods">
+          <li><span data-l="ar">بطاقات فيزا وماستركارد</span><span data-l="en">Visa and Mastercard cards</span></li>
+          <li>Google Pay</li>
+          <li>Apple Pay</li>
         </ul>
+        <p class="note co-tight">
+          <span data-l="ar">يظهر Google Pay و Apple Pay على الأجهزة والمتصفحات التي تدعمهما.</span>
+          <span data-l="en">Google Pay and Apple Pay appear on devices and browsers that support them.</span>
+        </p>
         <p class="note co-tight">
           <span data-l="ar">يتم الدفع على صفحة بوابة الدفع الآمنة. لا تمرّ بيانات بطاقتك على خوادمنا ولا نحتفظ بها.</span>
           <span data-l="en">Payment happens on the payment gateway's secure page. Your card details never pass through our servers and we never store them.</span>
@@ -265,6 +269,7 @@
     quarterly: { code: 'quarterly', kind: 'subscription', labelAr: 'اشتراك ربع سنوي', labelEn: 'Quarterly', amountEgp: 399, minutes: 900, months: 3 }
   };
   var params = new URLSearchParams(location.search);
+  var phoneRequired = true;
 
   function planLabel(p) { return T(p.labelAr || p.code, p.labelEn || p.code); }
 
@@ -328,6 +333,8 @@
     if (!list.length) return;
     plans = {};
     list.forEach(function (p) { plans[p.code] = p; });
+    phoneRequired = cfg.phoneRequired !== false;
+    $('co-phone-step').hidden = !phoneRequired;
     renderPlans(list);
   }).catch(function () {});
 
@@ -408,7 +415,7 @@
       return;
     }
     var phone = $('co-phone').value.replace(/[^\d+]/g, '');
-    if (phone.replace(/\D/g, '').length < 10) {
+    if (phoneRequired && phone.replace(/\D/g, '').length < 10) {
       say('err', 'اكتب رقم موبايل مصري صحيحًا، مثل 01xxxxxxxxx.', 'Enter a valid Egyptian mobile number, such as 01xxxxxxxxx.');
       $('co-phone').focus();
       return;
@@ -422,7 +429,7 @@
     var btn = $('co-pay'); btn.disabled = true;
     say('ok', 'جارٍ تجهيز صفحة الدفع…', 'Preparing the payment page…');
 
-    call('/payments/checkout', { method: 'POST', body: { plan: p.code, phone: phone } }).then(function (r) {
+    call('/payments/checkout', { method: 'POST', body: phoneRequired ? { plan: p.code, phone: phone } : { plan: p.code } }).then(function (r) {
       if (r.status === 201 || r.ok) return r.json().then(function (d) {
         if (d && d.redirectUrl) { location.href = d.redirectUrl; return; }
         say('err', 'لم تُرجع بوابة الدفع رابطًا. حاول مرة أخرى.', 'The gateway returned no payment link. Please try again.');

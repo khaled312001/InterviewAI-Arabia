@@ -7,6 +7,7 @@ import {
 } from './maintenance.js';
 import { runDueSources, pruneJobs } from './jobs/ingest.js';
 import { runJobAlerts } from './career/alerts.js';
+import { sweepStripePayments } from '../routes/payments.js';
 
 /**
  * In-process scheduler.
@@ -70,6 +71,17 @@ export function startCronJobs() {
       if (result.meetingsAbandoned > 0) logger.info('Abandoned meetings swept', result);
     } catch (err) {
       logger.error('Meeting sweep failed', { message: err.message });
+    }
+  }, { timezone: 'Africa/Cairo' });
+
+  // Every five minutes: card payments whose customer never came back from the
+  // payment page. Free when there are none — it is one indexed query.
+  cron.schedule('*/5 * * * *', async () => {
+    try {
+      const result = await sweepStripePayments();
+      if (result.stripeSettled > 0) logger.info('Stripe payments settled by sweep', result);
+    } catch (err) {
+      logger.error('Stripe payment sweep failed', { message: err.message });
     }
   }, { timezone: 'Africa/Cairo' });
 

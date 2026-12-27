@@ -109,6 +109,7 @@ const MAPS: Record<Exclude<StatusKind, 'custom'>, Record<string, Entry>> = {
   // enum PaymentProvider.
   paymentProvider: {
     easykash: { label: 'EasyKash', tone: 'brand' },
+    stripe: { label: 'Stripe', tone: 'brand' },
     paymob: { label: 'Paymob', tone: 'info' },
     google_play: { label: 'Google Play', tone: 'neutral' },
     manual: { label: 'يدوي', tone: 'warning' },
