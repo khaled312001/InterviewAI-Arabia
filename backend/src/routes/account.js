@@ -138,4 +138,35 @@ router.delete('/desktop/link', requireUser, asyncHandler(async (req, res) => {
   res.json({ ok: true });
 }));
 
+/**
+ * POST /api/account/desktop/verify { email, password }
+ * Public gate for the /download page. Verifies a desktop account by its
+ * password and says whether it may download. No site session needed;
+ * rate-limited per IP so it cannot be used to guess passwords.
+ */
+router.post('/desktop/verify', desktopLinkLimiter, asyncHandler(async (req, res) => {
+  if (!desktopConfigured()) return res.status(503).json({ ok: false, reason: 'unavailable' });
+  const body = z.object({
+    email: z.string().trim().toLowerCase().email().max(191),
+    password: z.string().min(1).max(200),
+  }).parse(req.body);
+
+  let account;
+  try {
+    account = await desktopAccount(body.email, body.password);
+  } catch (err) {
+    if (err instanceof HttpError) throw err;
+    logger.warn('desktop verify failed', { message: err.message });
+    return res.status(503).json({ ok: false, reason: 'unreachable' });
+  }
+
+  let reason = null;
+  let ok = false;
+  if (!account?.exists || !account?.passwordOk) reason = 'invalid';
+  else if (account?.banned) reason = 'banned';
+  else ok = true;
+  res.json({ ok, reason, subscription: ok ? (account.subscription || null) : null });
+}));
+
+
 export default router;

@@ -16,6 +16,7 @@ import { sendMail, isConfigured as mailConfigured } from '../services/mail/maile
 import { passwordResetEmail } from '../services/mail/templates.js';
 import { logger } from '../utils/logger.js';
 import { hasPremium } from '../services/billing/minutes.js';
+import { isDisposableEmail } from '../services/security/disposableEmail.js';
 
 const router = Router();
 
@@ -73,6 +74,7 @@ function toPublicUser(u) {
 // model time, so creating them cannot be free and unlimited.
 router.post('/register', registerLimiter, authLimiter, asyncHandler(async (req, res) => {
   const body = registerSchema.parse(req.body);
+  if (isDisposableEmail(body.email)) throw new HttpError(400, 'يرجى استخدام بريد إلكتروني دائم / Please use a permanent email address');
   const existing = await prisma.user.findUnique({ where: { email: body.email } });
   if (existing) throw new HttpError(409, 'البريد الإلكتروني مستخدم بالفعل / Email already registered');
 
