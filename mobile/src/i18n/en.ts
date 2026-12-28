@@ -944,8 +944,8 @@ export default {
     deleteAccount: 'Delete account',
     deleteAccountHint: 'Permanently removes your account and every session',
     deleteConfirmTitle: 'Delete your account permanently?',
-    deleteConfirmBody: 'We will send a deletion request to support and erase your data within 48 hours. This cannot be undone.',
-    deleteConfirmCta: 'Send deletion request',
+    deleteConfirmBody: 'Your account and all of its data (interviews, evaluations, CV and balance) are deleted permanently, right away. This cannot be undone.',
+    deleteConfirmCta: 'Delete my account',
     deletePasswordPrompt: 'Enter your password to confirm. Deletion is permanent and cannot be undone.',
     deleteNoPasswordPrompt: "Your account is linked to Google and has no password. Press 'Delete permanently' to confirm deleting it and all your data.",
     deletePasswordRequired: 'Enter your password first.',
@@ -962,9 +962,9 @@ export default {
 
     shareApp: 'Share the app',
     shareAppHint: 'Invite a friend who is preparing for an interview',
-    shareMessage: "I'm practising job interviews with Interprova — real questions and instant AI feedback. Try it: https://play.google.com/store/apps/details?id=com.interprova.app",
+    shareMessage: "I'm practising job interviews with Interprova — real questions and instant AI feedback. Try it: {{url}}",
     rateApp: 'Rate the app',
-    rateAppHint: 'A review on Google Play helps us improve',
+    rateAppHint: 'A store review helps us improve',
 
     version: 'App version',
     builtBy: '© Interprova',

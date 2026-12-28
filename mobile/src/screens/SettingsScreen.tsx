@@ -53,6 +53,9 @@ const WEBSITE_URL = 'https://interprova.com';
 const PRIVACY_URL = 'https://interprova.com/privacy';
 const TERMS_URL = 'https://interprova.com/terms';
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.interprova.app';
+/** iPhone: the App Store listing, and its write-a-review page. */
+const APP_STORE_URL = 'https://apps.apple.com/app/id6852923715';
+const STORE_URL = Platform.OS === 'ios' ? APP_STORE_URL : PLAY_STORE_URL;
 const PLAY_STORE_NATIVE = 'market://details?id=com.interprova.app';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -352,13 +355,15 @@ export function SettingsScreen() {
   }, []);
 
   const onShareApp = useCallback(() => {
-    Share.share({ message: t('settings.shareMessage') }).catch(() => {});
+    Share.share({ message: t('settings.shareMessage', { url: STORE_URL }) }).catch(() => {});
   }, [t]);
 
   const onRateApp = useCallback(() => {
     if (Platform.OS === 'android') {
       // The Play app when it is there, the web listing when it is not.
       Linking.openURL(PLAY_STORE_NATIVE).catch(() => openUrl(PLAY_STORE_URL));
+    } else if (Platform.OS === 'ios') {
+      openUrl(`${APP_STORE_URL}?action=write-review`);
     } else {
       openUrl(PLAY_STORE_URL);
     }

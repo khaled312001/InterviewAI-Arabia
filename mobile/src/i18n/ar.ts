@@ -1022,8 +1022,8 @@ export default {
     deleteAccount: 'حذف الحساب',
     deleteAccountHint: 'حذف نهائي لحسابك وكل جلساتك',
     deleteConfirmTitle: 'حذف الحساب نهائيًا؟',
-    deleteConfirmBody: 'سنرسل طلب الحذف لفريق الدعم وتُمسح بياناتك خلال 48 ساعة. لا يمكن التراجع عن هذه الخطوة.',
-    deleteConfirmCta: 'إرسال طلب الحذف',
+    deleteConfirmBody: 'سيُحذف حسابك وكل بياناته (المقابلات والتقييمات والسيرة الذاتية والرصيد) نهائيًا وفورًا. لا يمكن التراجع عن هذه الخطوة.',
+    deleteConfirmCta: 'احذف حسابي',
     deletePasswordPrompt: 'اكتب كلمة المرور لتأكيد الحذف. الحذف نهائي ولا يمكن التراجع عنه.',
     deleteNoPasswordPrompt: 'حسابك مرتبط بجوجل ولا توجد به كلمة مرور. اضغط «حذف نهائي» لتأكيد حذف الحساب وكل بياناتك.',
     deletePasswordRequired: 'اكتب كلمة المرور أولاً.',
@@ -1040,9 +1040,9 @@ export default {
 
     shareApp: 'شارك التطبيق',
     shareAppHint: 'ادعُ صديقًا يستعد لمقابلة عمل',
-    shareMessage: 'أتدرّب على مقابلات العمل مع Interprova — أسئلة حقيقية وتقييم فوري بالذكاء الاصطناعي. جرّبه: https://play.google.com/store/apps/details?id=com.interprova.app',
+    shareMessage: 'أتدرّب على مقابلات العمل مع Interprova — أسئلة حقيقية وتقييم فوري بالذكاء الاصطناعي. جرّبه: {{url}}',
     rateApp: 'قيّم التطبيق',
-    rateAppHint: 'رأيك على Google Play يساعدنا نتحسّن',
+    rateAppHint: 'رأيك في المتجر يساعدنا نتحسّن',
 
     version: 'إصدار التطبيق',
     builtBy: '© Interprova',
