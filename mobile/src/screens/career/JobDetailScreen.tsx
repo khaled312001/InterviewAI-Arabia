@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 
+import { useLanguage } from '../../i18n';
 import { useAppTheme } from '../../theme/useTheme';
 import { Screen, Text, Card, Badge, Button, EmptyState, SkeletonCard } from '../../components';
 import {
@@ -14,6 +15,7 @@ import { relativeTime } from '../mainShared';
 
 export function JobDetailScreen({ route, navigation }: any) {
   const theme = useAppTheme();
+  const { isRTL } = useLanguage();
   const { t, i18n } = useTranslation();
   const describe = useCareerError();
   const jobId: string = route.params?.jobId;
@@ -95,6 +97,9 @@ export function JobDetailScreen({ route, navigation }: any) {
     || (job.workplace === 'remote' ? t('career.anywhere') : job.location || '');
   const pay = salaryLabel(job.salary);
   const rtlText = job.language === 'ar';
+  // The description keeps its own side whatever the app language. The apps swap
+  // left and right inside an RTL layout, the web does not.
+  const flipped = Platform.OS !== 'web' && isRTL;
 
   return (
     <Screen scroll contentStyle={{ paddingTop: theme.spacing.lg, gap: theme.spacing.lg, paddingBottom: theme.spacing['3xl'] }}>
@@ -198,7 +203,7 @@ export function JobDetailScreen({ route, navigation }: any) {
             {job.skills.map((s) => <Badge key={s.key} label={s.label} />)}
           </View>
         ) : null}
-        <Text role="bodySm" style={{ writingDirection: rtlText ? 'rtl' : 'ltr', textAlign: rtlText ? 'right' : 'left' }} selectable>
+        <Text role="bodySm" style={{ writingDirection: rtlText ? 'rtl' : 'ltr', textAlign: rtlText !== flipped ? 'right' : 'left' }} selectable>
           {job.description}
         </Text>
       </Card>
