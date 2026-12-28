@@ -148,6 +148,12 @@ jobs:
         run: |
           limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
           tar -C app -xzf app/app.tgz
+          # iOS refuses plain http to an IP address. The store build talks https
+          # to interprova.com, so only this copy is told to accept it.
+          grep -rl "127.0.0.1:4000" app/Interprova.app/EXConstants.bundle | xargs sed -i '' 's#http://127.0.0.1:4000#http://localhost:4000#g'
+          grep -o '"apiBaseUrl":"[^"]*"' app/Interprova.app/EXConstants.bundle/app.config
+          /usr/libexec/PlistBuddy -c "Set :NSAppTransportSecurity:NSAllowsArbitraryLoads true" app/Interprova.app/Info.plist
+          curl -fs http://localhost:4000/api/categories >/dev/null && echo "backend answers on localhost"
           limit 300 xcrun simctl bootstatus "$UDID" -b | tail -3 || echo "still starting"
           limit 60 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || echo "status bar left as it is"
           for i in 1 2 3; do limit 150 xcrun simctl install "$UDID" app/Interprova.app && echo installed && break; sleep 10; done
