@@ -70,7 +70,8 @@
   },
   "expo": {
     "autolinking": {
-      "nativeModulesDir": "./modules"
+      "nativeModulesDir": "./modules",
+      "ios": { "exclude": ["@react-native-google-signin/google-signin"] }
     }
   }
 }

@@ -3,11 +3,11 @@
   "build": {
     "production": {
       "distribution": "store",
-      "ios": { "image": "latest" }
+      "ios": { "credentialsSource": "remote" }
     },
     "simulator": {
       "distribution": "internal",
-      "ios": { "simulator": true, "image": "latest" }
+      "ios": { "simulator": true }
     }
   },
   "submit": { "production": {} }
