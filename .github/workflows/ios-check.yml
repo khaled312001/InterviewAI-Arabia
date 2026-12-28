@@ -125,6 +125,16 @@ jobs:
           nohup node src/index.js > "$RUNNER_TEMP/backend.log" 2>&1 &
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:4000/api/categories >/dev/null && break; sleep 1; done
           curl -s http://127.0.0.1:4000/api/categories | head -c 300
+          echo
+          curl -fsS -X POST http://127.0.0.1:4000/api/auth/register -H 'Content-Type: application/json' \
+            -d '{"email":"emma.carter@example.com","password":"Simulator-2026-only","name":"Emma Carter","language":"en"}' | head -c 120
+          echo
+          node --input-type=module -e "
+            const { prisma } = await import('./src/db/prisma.js');
+            const { grantSeconds } = await import('./src/services/billing/minutes.js');
+            const u = await prisma.user.findUnique({ where: { email: 'emma.carter@example.com' } });
+            await grantSeconds({ userId: u.id, seconds: 3600, kind: 'admin_grant', idempotencyKey: 'walk', note: 'walk' });
+            console.log('minutes added'); process.exit(0);" 2>&1 | tail -3
 
       - uses: actions/download-artifact@v4
         with:

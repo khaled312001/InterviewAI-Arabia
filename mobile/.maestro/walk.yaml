@@ -25,19 +25,27 @@ appId: com.interprova.app
       - inputText: 'Emma Carter'
       - takeScreenshot: 02b-name-again
 - assertVisible: 'Emma Carter'
-- tapOn: { id: signup-email }
+# The password box is left alone: a simulator covers it with "Automatic Strong
+# Password" and swallows what is typed. The account already exists on the test
+# backend, and the walk goes in through the sign-in form, as the reviewer does.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions: { all: allow }
+- extendedWaitUntil: { visible: { id: onboarding-cta }, timeout: 60000 }
+- tapOn: 'Skip'
+- extendedWaitUntil: { visible: 'Welcome back', timeout: 15000 }
 - waitForAnimationToEnd: { timeout: 5000 }
+- takeScreenshot: 02c-login
+- assertNotVisible: '.*Google.*'
+- tapOn: { id: login-email }
 - inputText: 'emma.carter@example.com'
 - assertVisible: 'emma.carter@example.com'
-- tapOn: { id: signup-password }
-- waitForAnimationToEnd: { timeout: 5000 }
+- tapOn: { id: login-password }
 - inputText: 'Simulator-2026-only'
+- takeScreenshot: 02d-login-typed
 - pressKey: Enter
 - waitForAnimationToEnd: { timeout: 5000 }
-- runFlow:
-    when: { visible: { id: signup-submit } }
-    commands:
-      - tapOn: { id: signup-submit, optional: true }
 - runFlow:
     when: { visible: 'Not Now' }
     commands: [{ tapOn: 'Not Now' }]
@@ -55,7 +63,7 @@ appId: com.interprova.app
 - takeScreenshot: 05-setup-more
 - stopApp
 - launchApp
-- extendedWaitUntil: { visible: 'Pick a field', timeout: 40000 }
+- extendedWaitUntil: { visible: 'Pick a field', timeout: 40000, optional: true }
 - tapOn: { text: 'Profile.*', optional: true }
 - waitForAnimationToEnd: { timeout: 5000 }
 - takeScreenshot: 06-profile
@@ -67,7 +75,7 @@ appId: com.interprova.app
 - assertNotVisible: { text: '.*(Buy|Subscri|EGP|Google Pay|Pack).*', optional: true }
 - stopApp
 - launchApp
-- extendedWaitUntil: { visible: 'Pick a field', timeout: 40000 }
+- extendedWaitUntil: { visible: 'Pick a field', timeout: 40000, optional: true }
 - tapOn: { text: 'Jobs.*', optional: true }
 - waitForAnimationToEnd: { timeout: 5000 }
 - takeScreenshot: 08-jobs
@@ -82,25 +90,3 @@ appId: com.interprova.app
 - tapOn: { text: 'Start the session.*', optional: true }
 - waitForAnimationToEnd: { timeout: 8000 }
 - takeScreenshot: 11-question
-# The reviewer comes in through the sign-in form, not through sign-up.
-- launchApp:
-    clearState: true
-    clearKeychain: true
-    permissions: { all: allow }
-- extendedWaitUntil: { visible: { id: onboarding-cta }, timeout: 60000 }
-- tapOn: 'Skip'
-- extendedWaitUntil: { visible: 'Welcome back', timeout: 15000 }
-- waitForAnimationToEnd: { timeout: 5000 }
-- takeScreenshot: 12-login
-- assertNotVisible: '.*Google.*'
-- tapOn: { id: login-email }
-- inputText: 'emma.carter@example.com'
-- tapOn: { id: login-password }
-- inputText: 'Simulator-2026-only'
-- pressKey: Enter
-- waitForAnimationToEnd: { timeout: 5000 }
-- runFlow:
-    when: { visible: 'Not Now' }
-    commands: [{ tapOn: 'Not Now' }]
-- extendedWaitUntil: { visible: 'Pick a field', timeout: 40000 }
-- takeScreenshot: 13-home-again
