@@ -1,5 +1,6 @@
-# Builds the iPhone app for the simulator, runs it against a throw-away copy of
-# the backend and walks through its screens. Screenshots are the artifact.
+# Builds the iPhone app for the simulator, then runs it against a throw-away
+# copy of the backend and walks through its screens. Screenshots are the
+# artifact. Two jobs, so the walk can be repeated without building again.
 name: iPhone check
 
 on:
@@ -16,52 +17,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  simulator:
-    # Apple-silicon runners are often full; the Intel one does the same job.
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, macos-15-intel]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 75
-    env:
-      DATABASE_URL: mysql://root@127.0.0.1:3306/interprova
-      JWT_SECRET: simulator-only-not-a-secret-0123456789abcdef
-      APP_URL: http://127.0.0.1:4000
-      NODE_ENV: development
-      PORT: 4000
-      MAESTRO_CLI_NO_ANALYTICS: 1
-      MAESTRO_DRIVER_STARTUP_TIMEOUT: 180000
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Tools
-        run: |
-          xcodebuild -version
-          brew install mysql >/dev/null &
-          curl -fsSL "https://get.maestro.mobile.dev" | bash >/dev/null &
-          wait
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-
-      - name: Backend with sample data
-        working-directory: backend
-        run: |
-          mysql.server start
-          mysql -uroot -e "CREATE DATABASE interprova CHARACTER SET utf8mb4"
-          npm ci --no-audit --no-fund
-          npx prisma db push --skip-generate
-          for f in 010 011 012 013 014; do mysql -uroot --force interprova < prisma/migrations/${f}_*.sql; done
-          node prisma/seed.js
-          nohup node src/index.js > "$RUNNER_TEMP/backend.log" 2>&1 &
-          for i in $(seq 1 30); do curl -fs http://127.0.0.1:4000/api/categories >/dev/null && break; sleep 1; done
-          curl -s http://127.0.0.1:4000/api/categories | head -c 300
-
       - name: App dependencies
         working-directory: mobile
         run: |
+          xcodebuild -version
           sed -i '' 's#https://interprova.com/api#http://127.0.0.1:4000/api#' app.json
           npm ci --no-audit --no-fund
           npx expo prebuild -p ios --no-install
@@ -74,28 +42,100 @@ jobs:
           xcodebuild -workspace Interprova.xcworkspace -scheme Interprova -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build ARCHS=$(uname -m) CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -80
+          tar -C build/Build/Products/Release-iphonesimulator -czf "$RUNNER_TEMP/app.tgz" Interprova.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator-app
+          path: ${{ runner.temp }}/app.tgz
+
+  walk:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        # A large iPhone on the two newest systems the runner has.
+        phone: ['iPhone 16 Pro Max', 'iPhone 17 Pro Max']
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      DATABASE_URL: mysql://sim:sim@127.0.0.1:3306/interprova
+      JWT_SECRET: simulator-only-not-a-secret-0123456789abcdef
+      APP_URL: http://127.0.0.1:4000
+      NODE_ENV: development
+      PORT: 4000
+      MAESTRO_CLI_NO_ANALYTICS: 1
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: 240000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The first start of a simulator takes minutes, so it begins before
+      # everything else and runs while the backend is prepared.
+      - name: Start the phone
+        run: |
+          UDID=$(xcrun simctl list devices available | grep "${{ matrix.phone }} (" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl list devices available | grep -B30 "$UDID" | grep -E "^--|$UDID" | tail -2
+          nohup xcrun simctl boot "$UDID" > "$RUNNER_TEMP/boot.log" 2>&1 &
+
+      - name: Tools
+        run: |
+          brew install mysql >/dev/null &
+          curl -fsSL "https://get.maestro.mobile.dev" | bash >/dev/null &
+          wait
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Backend with sample data
+        working-directory: backend
+        run: |
+          mysql.server start
+          mysql -uroot -e "CREATE DATABASE interprova CHARACTER SET utf8mb4; CREATE USER 'sim'@'%' IDENTIFIED BY 'sim'; GRANT ALL ON *.* TO 'sim'@'%'"
+          mysql -usim -psim -h127.0.0.1 -e "SELECT 1" >/dev/null
+          npm ci --no-audit --no-fund
+          npx prisma db push --skip-generate
+          for f in 010 011 012 013 014; do mysql -uroot --force interprova < prisma/migrations/${f}_*.sql; done
+          node prisma/seed.js
+          nohup node src/index.js > "$RUNNER_TEMP/backend.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:4000/api/categories >/dev/null && break; sleep 1; done
+          curl -s http://127.0.0.1:4000/api/categories | head -c 300
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: simulator-app
+          path: app
+
+      - name: Install the app
+        timeout-minutes: 12
+        run: |
+          limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+          tar -C app -xzf app/app.tgz
+          for i in $(seq 1 40); do
+            limit 20 xcrun simctl spawn "$UDID" launchctl print system 2>/dev/null | grep -q com.apple.springboard && break
+            echo "waiting for the phone ($i)"; sleep 5
+          done
+          limit 60 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || echo "status bar left as it is"
+          for i in 1 2 3; do limit 150 xcrun simctl install "$UDID" app/Interprova.app && echo installed && break; sleep 10; done
+          limit 60 xcrun simctl get_app_container "$UDID" com.interprova.app
 
       - name: Walk through the app
+        timeout-minutes: 15
         run: |
           mkdir -p shots
-          DEVICE=$(xcrun simctl list devices available | grep -oE "iPhone [0-9]+ Pro Max" | sort -V | tail -1)
-          UDID=$(xcrun simctl list devices available | grep "$DEVICE (" | head -1 | grep -oE "[0-9A-F-]{36}")
-          echo "$DEVICE $UDID"
-          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b >/dev/null
-          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-          xcrun simctl install "$UDID" mobile/ios/build/Build/Products/Release-iphonesimulator/Interprova.app
           cd shots && maestro --device "$UDID" test ../mobile/.maestro/walk.yaml --debug-output debug
 
       - name: Logs
         if: always()
         run: |
           mkdir -p shots
-          cp "$RUNNER_TEMP/backend.log" shots/ || true
+          perl -e 'alarm shift; exec @ARGV' 30 xcrun simctl io "$UDID" screenshot shots/last-screen.png || true
+          cp "$RUNNER_TEMP/backend.log" "$RUNNER_TEMP/boot.log" shots/ || true
           cp ~/Library/Logs/DiagnosticReports/*.ips shots/ 2>/dev/null || true
-          tail -30 "$RUNNER_TEMP/backend.log" || true
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iphone-shots-${{ matrix.os }}
+          name: iphone-shots-${{ matrix.phone }}
           path: shots
