@@ -17,7 +17,12 @@ concurrency:
 
 jobs:
   simulator:
-    runs-on: macos-15
+    # Apple-silicon runners are often full; the Intel one does the same job.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     env:
       DATABASE_URL: mysql://root@127.0.0.1:3306/interprova
@@ -68,7 +73,7 @@ jobs:
           set -o pipefail
           xcodebuild -workspace Interprova.xcworkspace -scheme Interprova -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -80
+            -derivedDataPath build ARCHS=$(uname -m) CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -80
 
       - name: Walk through the app
         run: |
@@ -92,5 +97,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: iphone-shots
+          name: iphone-shots-${{ matrix.os }}
           path: shots
