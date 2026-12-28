@@ -39,6 +39,7 @@ import crypto from 'node:crypto';
 
 import { logger } from '../../utils/logger.js';
 import { cfg } from '../secrets/store.js';
+import { isApnsToken, send as sendToApple } from './apns.js';
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
@@ -176,6 +177,9 @@ async function accessToken() {
  *   abort the other 499.
  */
 export async function send(token, message) {
+  // An iPhone's address belongs to Apple; FCM would only call it invalid.
+  if (isApnsToken(token)) return sendToApple(token, message);
+
   const sa = serviceAccount();
   if (!sa) return { ok: false, dead: false, code: 'NOT_CONFIGURED', detail: 'no service account' };
 
@@ -260,10 +264,6 @@ export function buildMessage({ title, body, data = {}, channelId = 'default', im
         // but a long body is truncated to one line unless it is told otherwise.
         defaultSound: true,
       },
-    },
-    apns: {
-      headers: { 'apns-priority': '10' },
-      payload: { aps: { sound: 'default', 'content-available': 1 } },
     },
   };
 }

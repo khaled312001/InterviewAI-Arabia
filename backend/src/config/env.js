@@ -58,6 +58,14 @@ const schema = z.object({
   // unset value means push is off, which every caller already handles.
   FIREBASE_SERVICE_ACCOUNT_B64: z.string().optional().default(''),
   PUSH_ENABLED: z.string().optional().default('true'),
+  // iPhone notifications go straight to Apple (services/push/apns.js). The key is
+  // the .p8 file from the Apple developer account, base64-encoded for the same
+  // reason as above. Unset means iPhones are skipped and nothing else changes.
+  APNS_KEY_B64: z.string().optional().default(''),
+  APNS_KEY_ID: z.string().optional().default(''),
+  APNS_TEAM_ID: z.string().optional().default(''),
+  APNS_TOPIC: z.string().optional().default('com.interprova.app'),
+  APNS_URL: z.string().optional().default('https://api.push.apple.com'),
   GEMINI_API_KEY: z.string().optional().default(''),
   AI_MODEL: z.string().optional().default(''),
 

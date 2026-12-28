@@ -947,7 +947,7 @@ tbody td:first-child{color:var(--text);font-weight:700}
         <li><strong>قياسات استخدام الذكاء الاصطناعي:</strong> نسجّل لكل استدعاء المزوّد واسم النموذج وعدد الوحدات (tokens) والتكلفة وزمن الاستجابة ونجاح العملية من عدمه، مقروناً برقم حسابك. <strong>لا يتضمّن هذا السجلّ نص السؤال ولا نص إجابتك</strong> — أرقام فقط.</li>
         <li><strong>رموز الدخول (JWT):</strong> لا تُخزَّن على خوادمنا. تُحفَظ على جهازك في التخزين الآمن للنظام (Android Keystore / iOS Keychain)، وفي متصفح الويب في <code>localStorage</code>. صلاحية رمز الدخول ١٥ دقيقة ورمز التجديد ٣٠ يوماً. الخروج من الحساب يمسحها من جهازك.</li>
         <li><strong>إعدادات على جهازك:</strong> تفضيلات المظهر وتذكيرات التدريب تُحفَظ محلياً على جهازك ولا تُرسَل إلينا؛ والتذكيرات يُطلقها هاتفك نفسه لا خوادمنا.</li>
-        <li><strong>الإشعارات:</strong> مُغلَقة إلى أن تفعّلها أنت. عند تفعيلها يُرسِل التطبيق إلينا عنوان الإشعارات الموضّح في البند ٣.١، ونُرسِل الإشعارات عبر <strong>Firebase Cloud Messaging</strong> من جوجل. على أندرويد قد يطلب هذا المكوّن العنوان من جوجل عند تشغيل التطبيق، لكنه لا يصلنا إلا بعد أن تفعّل الإشعارات. تُغلقها في أي وقت من <strong>حسابي ← الإعدادات</strong> أو من إعدادات هاتفك. وتسجيل الخروج يفصل العنوان عن حسابك. ونحتفظ بنصّ الإشعارات المُرسَلة إليك.</li>
+        <li><strong>الإشعارات:</strong> مُغلَقة إلى أن تفعّلها أنت. عند تفعيلها يُرسِل التطبيق إلينا عنوان الإشعارات الموضّح في البند ٣.١، ونُرسِل الإشعارات عبر <strong>Firebase Cloud Messaging</strong> من جوجل على أندرويد، وعبر خدمة الإشعارات من Apple على آيفون. وعلى أندرويد قد يطلب مكوّن الإشعارات العنوان من جوجل عند تشغيل التطبيق، لكنه لا يصلنا إلا بعد أن تفعّل الإشعارات. تُغلقها في أي وقت من <strong>حسابي ← الإعدادات</strong> أو من إعدادات هاتفك. وتسجيل الخروج يفصل العنوان عن حسابك. ونحتفظ بنصّ الإشعارات المُرسَلة إليك.</li>
       </ul>
       <p>
         <strong>ملفات تعريف الارتباط (Cookies):</strong> لا يستخدم الموقع ولا التطبيق أي ملفات
@@ -963,7 +963,7 @@ tbody td:first-child{color:var(--text);font-weight:700}
         <li><strong>AI usage telemetry:</strong> for each AI call we record the provider, model name, token counts, cost, latency and whether it succeeded, keyed to your account id. <strong>This log contains no question text and no answer text</strong> — numbers only.</li>
         <li><strong>Authentication tokens (JWT):</strong> not stored on our servers. They are held on your device in the platform's secure storage (Android Keystore / iOS Keychain), and in the web app in <code>localStorage</code>. The access token lasts 15 minutes and the refresh token 30 days. Logging out clears them from your device.</li>
         <li><strong>On-device settings:</strong> your theme preference and practice reminders are saved locally on your device and never sent to us; the reminders are fired by your phone itself, not by our servers.</li>
-        <li><strong>Notifications:</strong> off until you turn them on. When you do, the app sends us the notification address described in 3.1, and we send notifications through Google's <strong>Firebase Cloud Messaging</strong>. On Android this component may request the address from Google when the app runs, but it reaches us only after you turn notifications on. You can turn them off at any time in <strong>Profile → Settings</strong> or in your phone's settings. Signing out unlinks the address from your account. We keep the text of the notifications sent to you.</li>
+        <li><strong>Notifications:</strong> off until you turn them on. When you do, the app sends us the notification address described in 3.1, and we send notifications through Google's <strong>Firebase Cloud Messaging</strong> on Android and through Apple's notification service on iPhone. On Android the notification component may request the address from Google when the app runs, but it reaches us only after you turn notifications on. You can turn them off at any time in <strong>Profile → Settings</strong> or in your phone's settings. Signing out unlinks the address from your account. We keep the text of the notifications sent to you.</li>
       </ul>
       <p>
         <strong>Cookies:</strong> neither the website nor the app uses any tracking or advertising
@@ -1053,8 +1053,8 @@ tbody td:first-child{color:var(--text);font-weight:700}
             <tr><td>Google (خدمة نطق نصّية احتياطية)</td><td>نصّ ردّ المحاوِر فقط، بالشروط نفسها.</td><td>يُستخدَم فقط إذا تعذّرت خدمة Microsoft.</td></tr>
             <tr><td>Google (تسجيل الدخول)<br><small>اختياري تماماً</small></td><td>لا يصلها منّا شيء. أنت من يسجّل الدخول لدى جوجل مباشرةً، فيعرف جوجل — كما في أي موقع آخر — أنك دخلت إلى Interprova. ما يصلنا نحن هو رمز موقّع يحمل مُعرِّفك وبريدك وصورتك.</td><td>التحقّق من هويتك دون كلمة مرور. لا يظهر هذا السطر إلا إن اخترت الدخول بجوجل.</td></tr>
             <tr><td>Deepgram<br><small>الولايات المتحدة</small></td><td>صوت الميكروفون أثناء جلسة المساعد المباشر، يُرسَل مباشرةً من جهازك. لا يصلها بريدك ولا مُعرِّف حسابك.</td><td>تحويل المقابلة إلى نص لحظياً للمساعد المباشر.</td></tr>
-            <tr><td>Google (Firebase Cloud Messaging)<br><small>فقط إذا فعّلت الإشعارات</small></td><td>عنوان الإشعارات، ونصّ الإشعار ورقمه (مثل نتيجة تقييمك أو الدقائق المتبقية). لا يصلها بريدك ولا إجاباتك. وعلى أندرويد يتواصل المكوّن مع جوجل لإصدار العنوان.</td><td>توصيل الإشعارات إلى جهازك.</td></tr>
-            <tr><td>Apple<br><small>مستخدمو آيفون فقط</small></td><td><strong>صوت الميكروفون</strong> عندما تستخدم المقابلة الصوتية — يرسله نظام iOS إن لم يعالجه على الجهاز، لا نحن. وعند تفعيل الإشعارات: طلب إصدار عنوان الإشعارات.</td><td>تحويل كلامك إلى نص، وخدمة الإشعارات في آيفون. لا تصلنا التسجيلات.</td></tr>
+            <tr><td>Google (Firebase Cloud Messaging)<br><small>على أندرويد، إذا فعّلت الإشعارات</small></td><td>عنوان الإشعارات، ونصّ الإشعار ورقمه (مثل نتيجة تقييمك أو الدقائق المتبقية). لا يصلها بريدك ولا إجاباتك. ويتواصل المكوّن مع جوجل لإصدار العنوان.</td><td>توصيل الإشعارات إلى جهازك.</td></tr>
+            <tr><td>Apple<br><small>مستخدمو آيفون فقط</small></td><td><strong>صوت الميكروفون</strong> عندما تستخدم المقابلة الصوتية — يرسله نظام iOS إن لم يعالجه على الجهاز، لا نحن. وعند تفعيل الإشعارات: عنوان الإشعارات، ونصّ الإشعار ورقمه. لا يصلها بريدك ولا إجاباتك.</td><td>تحويل كلامك إلى نص، وخدمة الإشعارات في آيفون. لا تصلنا التسجيلات.</td></tr>
             <tr><td>Google (واجهات Calendar و Tasks)<br><small>فقط إذا ربطت حسابك</small></td><td>طلبات تتم بإذنك لقراءة أحداثك ومهامك وإنشائها.</td><td>ميزات التقويم الموضّحة في البند ٤.٦.</td></tr>
             <tr><td>Stripe<br><small>أيرلندا والولايات المتحدة</small></td><td>بريدك، والمبلغ، واسم الباقة، ورقم مرجعي، وما تُدخله في صفحة الدفع.</td><td>معالجة الدفع والاسترداد. لا يصل إلينا رقم بطاقتك.</td></tr>
             <tr><td>مزوّدو الاستضافة<br><small>Hostinger و Vercel</small></td><td>قاعدة البيانات كاملةً، وسجلّات الخوادم، وحركة الطلبات.</td><td>تشغيل الخوادم وقاعدة البيانات وتوصيل الخدمة إليك.</td></tr>
@@ -1087,8 +1087,8 @@ tbody td:first-child{color:var(--text);font-weight:700}
             <tr><td>Google (fallback text-to-speech)</td><td>The interviewer's reply text only, on the same terms.</td><td>Used only if the Microsoft service is unavailable.</td></tr>
             <tr><td>Google (sign-in)<br><small>entirely optional</small></td><td>Nothing goes to them from us. You sign in with Google directly, so Google knows — as it would for any other site — that you signed in to Interprova. What comes back to us is a signed token carrying your subject id, your email and your picture.</td><td>Verifying your identity without a password. This row applies only if you choose to sign in with Google.</td></tr>
             <tr><td>Deepgram<br><small>United States</small></td><td>Your microphone audio during a Live Assistant session, streamed directly from your device. Not your email or account id.</td><td>Transcribing the interview in real time for the Live Assistant.</td></tr>
-            <tr><td>Google (Firebase Cloud Messaging)<br><small>only if you turn notifications on</small></td><td>The notification address, and the notification's text and reference number (for example your score or the minutes left). Not your email or your answers. On Android the component contacts Google to issue the address.</td><td>Delivering notifications to your device.</td></tr>
-            <tr><td>Apple<br><small>iPhone users only</small></td><td><strong>Your microphone audio</strong> when you use the voice interview — sent by iOS when it is not processed on the device, not by us. If you turn notifications on: the request to issue the notification address.</td><td>Transcribing your speech, and the iPhone notification service. We never receive the audio.</td></tr>
+            <tr><td>Google (Firebase Cloud Messaging)<br><small>on Android, if you turn notifications on</small></td><td>The notification address, and the notification's text and reference number (for example your score or the minutes left). Not your email or your answers. The component contacts Google to issue the address.</td><td>Delivering notifications to your device.</td></tr>
+            <tr><td>Apple<br><small>iPhone users only</small></td><td><strong>Your microphone audio</strong> when you use the voice interview — sent by iOS when it is not processed on the device, not by us. If you turn notifications on: the notification address, and the notification's text and reference number. Not your email or your answers.</td><td>Transcribing your speech, and the iPhone notification service. We never receive the audio.</td></tr>
             <tr><td>Google (Calendar and Tasks APIs)<br><small>only if you connect</small></td><td>Requests made with your permission to read and create your events and tasks.</td><td>The calendar features described in 4.6.</td></tr>
             <tr><td>Stripe<br><small>Ireland and United States</small></td><td>Your email, the amount, the plan label, a reference number, and what you enter on the payment page.</td><td>Processing payments and refunds. Your card number never reaches us.</td></tr>
             <tr><td>Hosting providers<br><small>Hostinger and Vercel</small></td><td>The entire database, server logs and all request traffic.</td><td>Running the servers and database and delivering the service to you.</td></tr>
@@ -1166,9 +1166,9 @@ tbody td:first-child{color:var(--text);font-weight:700}
             <tr><td>ملخّص السيرة وسياق الوظيفة</td><td>في ذاكرة تطبيقك فقط، ويزول بإغلاق شاشة المقابلة.</td></tr>
             <tr><td>تسجيل الفيديو والصوت</td><td>على جهازك أنت فقط، وتحت سيطرتك الكاملة.</td></tr>
             <tr><td>سجلّات الدفع والاشتراك وإشعارات البوابة</td><td>إلى أجل غير مسمّى. تُحفَظ كذلك بعد حذف الحساب بوصفها مستندات مالية.</td></tr>
-            <tr><td>قياسات استخدام الذكاء الاصطناعي (أرقام فقط)</td><td>إلى أجل غير مسمّى. <strong>تبقى حتى بعد حذف الحساب</strong> مقترنةً بالرقم الداخلي للحساب المحذوف، لأنها غير مرتبطة بجدول المستخدمين تقنياً. سنحذفها يدوياً عند تنفيذ طلب الحذف — انظر <a href="#delete-account">القسم ١٤</a>.</td></tr>
-            <tr><td>عنوان الإشعارات وما يُحفَظ معه</td><td>لا يُحذَف تلقائياً. يُفصَل عن حسابك عند تسجيل الخروج أو إغلاق الإشعارات، ونتوقّف عن استخدامه حين تبلّغنا جوجل بأنه لم يعد صالحاً (بعد حذف التطبيق مثلاً). راسلنا لحذفه نهائياً.</td></tr>
-            <tr><td>نصوص الإشعارات المُرسَلة إليك</td><td>إلى أجل غير مسمّى.</td></tr>
+            <tr><td>قياسات استخدام الذكاء الاصطناعي (أرقام فقط)</td><td>إلى أجل غير مسمّى. وعند حذف الحساب <strong>تُفصَل عنه تلقائياً</strong>، فتبقى أرقام تكلفة لا تدلّ على أحد.</td></tr>
+            <tr><td>عنوان الإشعارات وما يُحفَظ معه</td><td>لا يُحذَف تلقائياً. يُفصَل عن حسابك عند تسجيل الخروج أو إغلاق الإشعارات، ونتوقّف عن استخدامه حين تبلّغنا جوجل أو Apple بأنه لم يعد صالحاً (بعد حذف التطبيق مثلاً). ويُحذَف مع حذف حسابك.</td></tr>
+            <tr><td>نصوص الإشعارات المُرسَلة إليك</td><td>حتى حذف الحساب.</td></tr>
             <tr><td>رموز الدخول</td><td>١٥ دقيقة للرمز الأساسي و٣٠ يوماً لرمز التجديد، وتُمحى من جهازك عند الخروج.</td></tr>
             <tr><td>ذاكرة تحديد معدّل الطلبات</td><td>من دقيقة إلى ستين دقيقة، وتزول بإعادة تشغيل الخادم.</td></tr>
             <tr><td>سجلّات الخادم</td><td>يحدّدها مزوّد الاستضافة، ولا نتحكّم فيها من داخل التطبيق.</td></tr>
@@ -1203,9 +1203,9 @@ tbody td:first-child{color:var(--text);font-weight:700}
             <tr><td>CV summary and job context</td><td>In your app's memory only; gone when the interview screen closes.</td></tr>
             <tr><td>Video and audio recording</td><td>On your device only, entirely under your control.</td></tr>
             <tr><td>Payment records, subscriptions, gateway callbacks</td><td>Indefinitely. Retained after account deletion as financial documents.</td></tr>
-            <tr><td>AI usage telemetry (numbers only)</td><td>Indefinitely. <strong>It survives account deletion</strong>, keyed to the deleted account's internal id, because it is not technically linked to the users table. We delete it manually when actioning a deletion request — see <a href="#delete-account">section 14</a>.</td></tr>
-            <tr><td>Notification address and what is kept with it</td><td>Not deleted automatically. It is unlinked from your account when you sign out or turn notifications off, and we stop using it once Google tells us it is no longer valid (after you uninstall the app, for example). Write to us to have it erased.</td></tr>
-            <tr><td>Text of the notifications sent to you</td><td>Indefinitely.</td></tr>
+            <tr><td>AI usage telemetry (numbers only)</td><td>Indefinitely. When you delete your account it is <strong>unlinked automatically</strong>, leaving cost figures that point to nobody.</td></tr>
+            <tr><td>Notification address and what is kept with it</td><td>Not deleted automatically. It is unlinked from your account when you sign out or turn notifications off, and we stop using it once Google or Apple tells us it is no longer valid (after you uninstall the app, for example). It is deleted with your account.</td></tr>
+            <tr><td>Text of the notifications sent to you</td><td>Until account deletion.</td></tr>
             <tr><td>Authentication tokens</td><td>15 minutes for the access token, 30 days for the refresh token; cleared from your device on logout.</td></tr>
             <tr><td>Rate-limit buckets</td><td>One to sixty minutes, and lost on server restart.</td></tr>
             <tr><td>Server logs</td><td>Determined by our hosting provider; not controlled from within the application.</td></tr>
@@ -1341,8 +1341,10 @@ tbody td:first-child{color:var(--text);font-weight:700}
         <li>سجلّ حسابك: بريدك الإلكتروني، واسمك، وبصمة كلمة مرورك، ورقم هاتفك، ولغتك، وحالة اشتراكك.</li>
         <li>كل جلسات التدريب والمقابلات المرتبطة بحسابك.</li>
         <li><strong>كل إجاباتك المخزّنة ونصوص المقابلات وتقييمات الذكاء الاصطناعي</strong> — تُحذف بالتبعية مع الحساب.</li>
-        <li>سجلّات الاشتراك المرتبطة بك.</li>
-        <li>قياسات استخدام الذكاء الاصطناعي المقترنة برقم حسابك — <strong>نحذفها يدوياً</strong>، لأنها لا تُحذف تلقائياً مع الحساب.</li>
+        <li>سيرتك الذاتية وصورتك، والسير المخصّصة وخطابات التقديم، وطلباتك وعمليات البحث المحفوظة وتنبيهاتها.</li>
+        <li>ربط حساب جوجل وصورته، وربط تقويم جوجل — <strong>ونُلغي إذن الوصول لدى جوجل</strong>.</li>
+        <li>عنوان الإشعارات ونصوص الإشعارات المُرسَلة إليك.</li>
+        <li>ارتباط قياسات استخدام الذكاء الاصطناعي بحسابك.</li>
       </ul>
 
       <h3>ما الذي يبقى، ولماذا</h3>
@@ -1351,7 +1353,8 @@ tbody td:first-child{color:var(--text);font-weight:700}
         <ul>
           <li><strong>سجلّات الدفع والفواتير:</strong> نحتفظ بها بوصفها مستندات مالية، بالقدر الذي تفرضه الالتزامات المحاسبية والضريبية في مصر. تشمل الرقم المرجعي والمبلغ والتاريخ والحالة والاستجابة الخام من بوابة الدفع.</li>
           <li><strong>إشعارات بوابة الدفع المخزّنة:</strong> تبقى ضمن السجلّات المالية نفسها.</li>
-          <li><strong>عنوان الإشعارات ونصوص الإشعارات السابقة:</strong> يُفصَل العنوان عن حسابك عند الحذف من داخل التطبيق، وتبقى نصوص الإشعارات مرتبطة برقم داخلي لا اسم فيه ولا بريد. راسلنا لحذفهما نهائياً.</li>
+          <li><strong>سجلّ الاشتراك والدقائق:</strong> تواريخ الاشتراك وما أُضيف وخُصِم من الدقائق ومدّة كل مقابلة، لأنها تشرح ما دُفع. تبقى مرتبطة برقم داخلي بلا اسم ولا بريد.</li>
+          <li><strong>بصمات التجربة المجانية:</strong> بصمة مشفَّرة (SHA-256) لبريدك ولمُعرِّف التثبيت، لا يمكن استرجاعهما منها، وغرضها منع تكرار التجربة المجانية.</li>
           <li><strong>سجلّات الخادم:</strong> قد تحتوي على عنوان IP ومسار الطلب، وتخضع لمدة الاحتفاظ التي يحدّدها مزوّد الاستضافة، ولا نستطيع حذفها انتقائياً.</li>
           <li><strong>النسخ الاحتياطية:</strong> إن وُجدت نسخة احتياطية دورية لدى مزوّد الاستضافة، فقد تبقى بياناتك فيها حتى تنتهي دورتها.</li>
         </ul>
@@ -1391,8 +1394,10 @@ tbody td:first-child{color:var(--text);font-weight:700}
         <li>Your account record: email address, name, password hash, phone number, language and subscription state.</li>
         <li>Every practice session and interview linked to your account.</li>
         <li><strong>All of your stored answers, interview transcripts and AI feedback</strong> — deleted by cascade with the account.</li>
-        <li>Subscription records associated with you.</li>
-        <li>AI usage telemetry keyed to your account id — <strong>we delete this manually</strong>, because it is not removed automatically with the account.</li>
+        <li>Your CV and photo, tailored CVs and cover letters, applications, saved searches and their alerts.</li>
+        <li>The link to your Google account and its picture, and the Google Calendar connection — <strong>we revoke our access at Google</strong>.</li>
+        <li>The notification address and the text of the notifications sent to you.</li>
+        <li>The link between AI usage telemetry and your account.</li>
       </ul>
 
       <h3>What remains, and why</h3>
@@ -1401,7 +1406,8 @@ tbody td:first-child{color:var(--text);font-weight:700}
         <ul>
           <li><strong>Payment and invoice records:</strong> retained as financial documents, to the extent required by Egyptian accounting and tax obligations. These include the reference, amount, date, status and the payment gateway's raw response.</li>
           <li><strong>Stored gateway callbacks:</strong> retained as part of those same financial records.</li>
-          <li><strong>Notification address and past notification texts:</strong> the address is unlinked from your account when you delete it inside the app, and the texts stay attached to an internal number with no name or email. Write to us to have both erased.</li>
+          <li><strong>Subscription and minutes ledger:</strong> subscription dates, the minutes added and deducted, and the length of each interview, because they explain what was paid for. They stay attached to an internal number with no name or email.</li>
+          <li><strong>Free-trial fingerprints:</strong> SHA-256 hashes of your email and install identifier, from which the values cannot be recovered, kept to stop the free trial from being claimed again.</li>
           <li><strong>Server logs:</strong> may contain an IP address and request path; they are subject to the retention period set by our hosting provider and cannot be selectively erased by us.</li>
           <li><strong>Backups:</strong> if our hosting provider holds a periodic backup, your data may persist in it until that backup rotates out.</li>
         </ul>

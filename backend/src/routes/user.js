@@ -14,6 +14,7 @@ import {
 } from '../services/billing/minutes.js';
 import { ensureCurrentCycle } from '../services/billing/cycles.js';
 import { hasUsablePassword } from '../services/auth/googleIdentity.js';
+import { disconnect as disconnectCalendar } from '../services/calendar/google.js';
 import { activitySummary, clampOffset } from '../services/activity.js';
 
 const router = Router();
@@ -103,7 +104,16 @@ router.patch('/me', requireUser, asyncHandler(async (req, res) => {
  *
  * Sessions, answers, refresh tokens and reset tokens are deleted outright —
  * they cascade from the ids below and hold the candidate's own words.
+ *
+ * KEEPING THE ROW MEANS NOTHING CASCADES FROM IT. Every table that hangs off
+ * `users` with ON DELETE CASCADE has to be named in ERASED_TABLES, or its rows
+ * outlive the account. A new table holding personal data belongs on that list.
  * ---------------------------------------------------------------------- */
+
+const ERASED_TABLES = [
+  'career_profiles', 'cv_versions', 'job_applications', 'saved_searches', 'career_free_uses',
+  'calendar_connections', 'desktop_links', 'device_tokens', 'notifications',
+];
 
 const deleteSchema = z.object({
   // A stolen session token must not be enough to destroy someone's account —
@@ -143,8 +153,17 @@ router.delete('/me', requireUser, asyncHandler(async (req, res) => {
   // and the column stays non-null as the schema requires.
   const deadHash = await bcrypt.hash(`deleted:${id}:${crypto.randomUUID()}`, 12);
 
+  // First, because it revokes our access at Google and needs the stored key to do
+  // it. A failure at Google's end does not stop the deletion.
+  await disconnectCalendar(id);
+
   await prisma.$transaction([
     prisma.session.deleteMany({ where: { userId: id } }),   // cascades to answers
+    ...ERASED_TABLES.map((t) => prisma.$executeRawUnsafe(`DELETE FROM \`${t}\` WHERE \`user_id\` = ?`, id)),
+    // The CV and job of an interview in progress.
+    prisma.meetingSession.updateMany({ where: { userId: id }, data: { voiceContext: null } }),
+    // Costs stay countable; whose they were does not.
+    prisma.aiUsageLog.updateMany({ where: { userId: id }, data: { userId: null } }),
     prisma.refreshToken.deleteMany({ where: { userId: id } }),
     prisma.passwordReset.deleteMany({ where: { userId: id } }),
     // CANCEL THE SUBSCRIPTION, don't just clear the mirror.
@@ -173,6 +192,12 @@ router.delete('/me', requireUser, asyncHandler(async (req, res) => {
         name: 'حساب محذوف',
         phone: null,
         passwordHash: deadHash,
+        // Also frees the Google account to sign up again: the column is unique,
+        // and left in place it kept matching this disabled row.
+        googleSub: null,
+        avatarUrl: null,
+        emailVerifiedAt: null,
+        lastLoginAt: null,
         isDisabled: true,
         plan: 'free',
         premiumUntil: null,

@@ -37,6 +37,7 @@ import { query } from '../../db/mysql.js';
 import { logger } from '../../utils/logger.js';
 import { flag } from '../appSettings.js';
 import { cfg } from '../secrets/store.js';
+import { isConfigured as appleConfigured } from './apns.js';
 import { buildMessage, isConfigured, sendToTokens } from './fcm.js';
 import { AUDIENCES, retireToken, tokensForAudience } from './audience.js';
 
@@ -108,7 +109,7 @@ function truthy(v) {
 
 /** Can we send at all? False disables the whole subsystem, silently and safely. */
 export function pushEnabled() {
-  if (!isConfigured()) return false;
+  if (!isConfigured() && !appleConfigured()) return false;
   return truthy(cfg('PUSH_ENABLED'));
 }
 
