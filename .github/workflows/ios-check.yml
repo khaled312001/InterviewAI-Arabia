@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   simulator:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 75
     env:
       DATABASE_URL: mysql://root@127.0.0.1:3306/interprova
