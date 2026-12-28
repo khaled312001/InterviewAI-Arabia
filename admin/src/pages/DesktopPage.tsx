@@ -61,7 +61,7 @@ export function DesktopPage() {
       if (data.type === 'ready') {
         const now = latest.current;
         shown.current = `${now.section}:${now.userId ?? ''}`;
-        send({ type: 'init', theme: now.theme, section: now.section, userId: now.userId });
+        send({ type: 'init', lang: 'ar', theme: now.theme, section: now.section, userId: now.userId });
         setReady(true);
         setSilent(false);
       } else if (data.type === 'need-ticket') {
