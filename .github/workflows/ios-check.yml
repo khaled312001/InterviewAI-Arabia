@@ -5,6 +5,9 @@ name: iPhone check
 
 on:
   workflow_dispatch:
+    inputs:
+      app_run:
+        description: Reuse the app built by this run instead of building again
   push:
     branches: [main]
     paths:
@@ -12,12 +15,17 @@ on:
       - 'mobile/app.json'
       - '.github/workflows/ios-check.yml'
 
+permissions:
+  contents: read
+  actions: read
+
 concurrency:
   group: ios-check
   cancel-in-progress: true
 
 jobs:
   build:
+    if: ${{ !inputs.app_run }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -51,10 +59,11 @@ jobs:
 
   walk:
     needs: build
+    if: ${{ !cancelled() && (inputs.app_run || needs.build.result == 'success') }}
     strategy:
       fail-fast: false
       matrix:
-        # A large iPhone on the two newest systems the runner has.
+        # The same size on the oldest and the newest system the runner has.
         phone: ['iPhone 16 Pro Max', 'iPhone 17 Pro Max']
     runs-on: macos-15
     timeout-minutes: 35
@@ -76,7 +85,7 @@ jobs:
       # everything else and runs while the backend is prepared.
       - name: Start the phone
         run: |
-          UDID=$(xcrun simctl list devices available | grep "${{ matrix.phone }} (" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          UDID=$(xcrun simctl list devices available | grep "${{ matrix.phone }} (" | head -1 | grep -oE "[0-9A-F-]{36}")
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl list devices available | grep -B30 "$UDID" | grep -E "^--|$UDID" | tail -2
           nohup xcrun simctl boot "$UDID" > "$RUNNER_TEMP/boot.log" 2>&1 &
@@ -106,6 +115,8 @@ jobs:
         with:
           name: simulator-app
           path: app
+          run-id: ${{ inputs.app_run || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Install the app
         timeout-minutes: 12
@@ -123,8 +134,13 @@ jobs:
       - name: Walk through the app
         timeout-minutes: 15
         run: |
-          mkdir -p shots
-          cd shots && maestro --device "$UDID" test ../mobile/.maestro/walk.yaml --debug-output debug
+          mkdir -p shots && cd shots
+          nohup xcrun simctl io "$UDID" recordVideo --codec h264 --force walk.mp4 > video.log 2>&1 &
+          VIDEO=$!
+          CODE=0
+          maestro --device "$UDID" test ../mobile/.maestro/walk.yaml --debug-output "$PWD/debug" || CODE=$?
+          kill -INT $VIDEO; sleep 5
+          exit $CODE
 
       - name: Logs
         if: always()
@@ -133,6 +149,8 @@ jobs:
           perl -e 'alarm shift; exec @ARGV' 30 xcrun simctl io "$UDID" screenshot shots/last-screen.png || true
           cp "$RUNNER_TEMP/backend.log" "$RUNNER_TEMP/boot.log" shots/ || true
           cp ~/Library/Logs/DiagnosticReports/*.ips shots/ 2>/dev/null || true
+          cp -R ~/.maestro/tests shots/maestro 2>/dev/null || true
+          find . "$HOME/.maestro" -name "0*.png" -not -path "*/node_modules/*" -newer app/app.tgz 2>/dev/null | head -20
 
       - uses: actions/upload-artifact@v4
         if: always()

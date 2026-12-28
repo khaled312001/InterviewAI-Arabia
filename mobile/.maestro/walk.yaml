@@ -12,10 +12,25 @@ appId: com.interprova.app
 - takeScreenshot: 02-signup
 - assertNotVisible: '.*Google.*'
 - tapOn: { id: signup-name }
+- waitForAnimationToEnd
 - inputText: 'Emma Carter'
+- takeScreenshot: 02a-name-typed
+# A slow machine can swallow the first letters while the keyboard slides in.
+- runFlow:
+    when: { notVisible: 'Emma Carter' }
+    commands:
+      - tapOn: { id: signup-name }
+      - waitForAnimationToEnd
+      - eraseText
+      - inputText: 'Emma Carter'
+      - takeScreenshot: 02b-name-again
+- assertVisible: 'Emma Carter'
 - tapOn: { id: signup-email }
+- waitForAnimationToEnd
 - inputText: 'emma.carter@example.com'
+- assertVisible: 'emma.carter@example.com'
 - tapOn: { id: signup-password }
+- waitForAnimationToEnd
 - inputText: 'Simulator-2026-only'
 - pressKey: Enter
 - waitForAnimationToEnd
