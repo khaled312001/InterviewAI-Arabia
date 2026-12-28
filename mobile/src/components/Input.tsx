@@ -79,7 +79,14 @@ export const Input = forwardRef<TextInput, Props>(function Input(
             gap: theme.spacing.sm,
           },
           /*
-           * The focus lift is iOS and web ONLY — never Android.
+           * The focus lift is web ONLY — never on a phone.
+           *
+           * iOS: a view with a shadowColor forms a stacking context
+           * (ViewShadowNode.cpp), so adding one on focus makes the
+           * new-architecture renderer re-parent the UITextField inside it.
+           * That takes the field out of the window for an instant, it resigns
+           * first responder, and the keyboard never opens: nobody could type
+           * anywhere in the app.
            *
            * On Android the shadow is `elevation`, and toggling elevation on
            * the TextInput's own parent at the moment it gains focus makes the
@@ -91,10 +98,10 @@ export const Input = forwardRef<TextInput, Props>(function Input(
            * name="ha", email="le", password="d". That was the sign-up screen
            * that "hangs" — and the login screen had it too.
            *
-           * The border colour and the tinted fill carry focus on Android.
+           * The border colour and the tinted fill carry focus on both phones.
            * Neither changes the native hierarchy.
            */
-          focused && Platform.OS !== 'android' ? { ...(theme.shadow.sm as object) } : null,
+          focused && Platform.OS === 'web' ? { ...(theme.shadow.sm as object) } : null,
         ]}
       >
         {iconLeft ? (
