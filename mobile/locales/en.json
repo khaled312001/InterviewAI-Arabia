@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Interprova uses the camera to show your own video while you practise an interview.",
+    "NSMicrophoneUsageDescription": "Interprova uses the microphone to hear your answers during an interview and turn them into text.",
+    "NSSpeechRecognitionUsageDescription": "Interprova uses speech recognition to turn your spoken answers into text so they can be scored.",
+    "NSPhotoLibraryUsageDescription": "Interprova uses the photo you choose only as the photo on your CV.",
+    "NSPhotoLibraryAddUsageDescription": "Interprova saves your interview recording to your photo library so you can watch it again."
+  }
+}

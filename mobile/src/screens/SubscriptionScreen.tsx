@@ -39,6 +39,7 @@ import {
   Screen, Text, Card, Button, Badge, EmptyState, SectionHeader, Skeleton, Input,
 } from '../components';
 import { balanceLabel, durationLabel, formatShortDate, minuteCountLabel } from './mainShared';
+import { SHOWS_STORE } from '../storeRules';
 
 /* ------------------------------------------------------------------ *
  * API shapes
@@ -414,7 +415,8 @@ export function SubscriptionScreen({ navigation }: any) {
 
   useEffect(() => { load(); }, [load]);
 
-  const plans = useMemo(() => planArray(config), [config]);
+  // Empty on iPhone, which also empties both price lists — see storeRules.ts.
+  const plans = useMemo(() => (SHOWS_STORE ? planArray(config) : []), [config]);
   const packs = useMemo(() => plans.filter((p) => p.kind === 'pack'), [plans]);
   const subs = useMemo(() => plans.filter((p) => p.kind === 'subscription'), [plans]);
 
@@ -616,7 +618,7 @@ export function SubscriptionScreen({ navigation }: any) {
             ? t('subscription.ctaRenew', { price: money(selected.amountEgp) })
             : t('subscription.ctaSubscribe', { price: money(selected.amountEgp) });
 
-  const footer = loading || loadFailed ? null : (
+  const footer = loading || loadFailed || !SHOWS_STORE ? null : (
     <View
       style={[
         styles.footer,
@@ -706,7 +708,7 @@ export function SubscriptionScreen({ navigation }: any) {
   return (
     <Screen scroll keyboardAvoiding edges={['bottom']} footer={footer} testID="subscription">
       {/* ---------------------------- Hero ---------------------------- */}
-      <Reveal index={0}>
+      {SHOWS_STORE ? (<Reveal index={0}>
         <LinearGradient
           colors={[...theme.gradients.hero]}
           start={{ x: 0, y: 0 }}
@@ -742,7 +744,7 @@ export function SubscriptionScreen({ navigation }: any) {
             ))}
           </View>
         </LinearGradient>
-      </Reveal>
+      </Reveal>) : null}
 
       {/* --------------------------- Balance --------------------------- */}
       <Reveal index={1}>
@@ -891,7 +893,7 @@ export function SubscriptionScreen({ navigation }: any) {
       ) : null}
 
       {/* ------------------------ Payments disabled ---------------------- */}
-      {!paymentsEnabled ? (
+      {!paymentsEnabled && SHOWS_STORE ? (
         <Reveal index={2}>
           <Card
             variant="outlined"
@@ -1049,7 +1051,7 @@ export function SubscriptionScreen({ navigation }: any) {
       ) : null}
 
       {/* --------------------------- Comparison --------------------------- */}
-      {costs && balance ? (
+      {costs && balance && SHOWS_STORE ? (
         <Reveal index={6}>
           <View style={{ marginTop: theme.spacing['2xl'] }}>
             <SectionHeader
@@ -1141,7 +1143,7 @@ export function SubscriptionScreen({ navigation }: any) {
       ) : null}
 
       {/* ------------------------------- FAQ ------------------------------- */}
-      <Reveal index={7}>
+      {SHOWS_STORE ? (<Reveal index={7}>
         <View style={{ marginTop: theme.spacing['2xl'] }}>
           <SectionHeader title={t('subscription.faqTitle')} />
           <Card variant="outlined" padding="none">
@@ -1157,7 +1159,7 @@ export function SubscriptionScreen({ navigation }: any) {
             ))}
           </Card>
         </View>
-      </Reveal>
+      </Reveal>) : null}
     </Screen>
   );
 }

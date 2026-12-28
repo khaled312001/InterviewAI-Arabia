@@ -4,6 +4,8 @@ import { I18nManager, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ar from './ar';
 import en from './en';
+import { iosStoreAr, iosStoreEn } from './iosStore';
+import { SHOWS_STORE } from '../storeRules';
 
 export type AppLanguage = 'ar' | 'en';
 
@@ -25,6 +27,12 @@ i18n.use(initReactI18next).init({
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
 });
+
+// The iPhone build talks about the balance, never about buying — storeRules.ts.
+if (!SHOWS_STORE) {
+  i18n.addResourceBundle('ar', 'translation', iosStoreAr, true, true);
+  i18n.addResourceBundle('en', 'translation', iosStoreEn, true, true);
+}
 
 export default i18n;
 

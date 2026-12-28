@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "يستخدم Interprova الكاميرا لعرض صورتك أثناء المقابلة التدريبية.",
+    "NSMicrophoneUsageDescription": "يستخدم Interprova الميكروفون لسماع إجاباتك أثناء المقابلة وتحويلها إلى نص.",
+    "NSSpeechRecognitionUsageDescription": "يستخدم Interprova التعرّف على الكلام لتحويل إجاباتك إلى نص وتقييمها.",
+    "NSPhotoLibraryUsageDescription": "يستخدم Interprova الصورة التي تختارها فقط كصورة في سيرتك الذاتية.",
+    "NSPhotoLibraryAddUsageDescription": "يحفظ Interprova تسجيل مقابلتك في مكتبة الصور لتتمكّن من مراجعته."
+  }
+}

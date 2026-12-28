@@ -1,0 +1,96 @@
+# Builds the iPhone app for the simulator, runs it against a throw-away copy of
+# the backend and walks through its screens. Screenshots are the artifact.
+name: iPhone check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/.maestro/**'
+      - 'mobile/app.json'
+      - '.github/workflows/ios-check.yml'
+
+concurrency:
+  group: ios-check
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      DATABASE_URL: mysql://root@127.0.0.1:3306/interprova
+      JWT_SECRET: simulator-only-not-a-secret-0123456789abcdef
+      APP_URL: http://127.0.0.1:4000
+      NODE_ENV: development
+      PORT: 4000
+      MAESTRO_CLI_NO_ANALYTICS: 1
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: 180000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tools
+        run: |
+          xcodebuild -version
+          brew install mysql >/dev/null &
+          curl -fsSL "https://get.maestro.mobile.dev" | bash >/dev/null &
+          wait
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Backend with sample data
+        working-directory: backend
+        run: |
+          mysql.server start
+          mysql -uroot -e "CREATE DATABASE interprova CHARACTER SET utf8mb4"
+          npm ci --no-audit --no-fund
+          npx prisma db push --skip-generate
+          for f in 010 011 012 013 014; do mysql -uroot --force interprova < prisma/migrations/${f}_*.sql; done
+          node prisma/seed.js
+          nohup node src/index.js > "$RUNNER_TEMP/backend.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:4000/api/categories >/dev/null && break; sleep 1; done
+          curl -s http://127.0.0.1:4000/api/categories | head -c 300
+
+      - name: App dependencies
+        working-directory: mobile
+        run: |
+          sed -i '' 's#https://interprova.com/api#http://127.0.0.1:4000/api#' app.json
+          npm ci --no-audit --no-fund
+          npx expo prebuild -p ios --no-install
+          cd ios && pod install
+
+      - name: Build for the simulator
+        working-directory: mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace Interprova.xcworkspace -scheme Interprova -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -80
+
+      - name: Walk through the app
+        run: |
+          mkdir -p shots
+          DEVICE=$(xcrun simctl list devices available | grep -oE "iPhone [0-9]+ Pro Max" | sort -V | tail -1)
+          UDID=$(xcrun simctl list devices available | grep "$DEVICE (" | head -1 | grep -oE "[0-9A-F-]{36}")
+          echo "$DEVICE $UDID"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b >/dev/null
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$UDID" mobile/ios/build/Build/Products/Release-iphonesimulator/Interprova.app
+          cd shots && maestro --device "$UDID" test ../mobile/.maestro/walk.yaml --debug-output debug
+
+      - name: Logs
+        if: always()
+        run: |
+          mkdir -p shots
+          cp "$RUNNER_TEMP/backend.log" shots/ || true
+          cp ~/Library/Logs/DiagnosticReports/*.ips shots/ 2>/dev/null || true
+          tail -30 "$RUNNER_TEMP/backend.log" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-shots
+          path: shots

@@ -41,6 +41,7 @@ import { useAppTheme, useThemePreference } from '../theme/useTheme';
 import { useMarketPreference, MARKET_CODES } from '../store/market';
 import { Screen, Text, Card, Badge, ListRow, SectionHeader, Skeleton, Button, Input } from '../components';
 import { api } from '../api/client';
+import { SHOWS_STORE } from '../storeRules';
 
 /* Public pages owned by the marketing site — not localisable copy.
  * These MUST be Interprova's own policies, not Barmagly's: barmagly.tech/privacy
@@ -713,18 +714,20 @@ export function SettingsScreen() {
             icon="share-social-outline"
             title={t('settings.shareApp')}
             subtitle={t('settings.shareAppHint')}
-            divider
+            divider={SHOWS_STORE}
             onPress={onShareApp}
           />
           {/* Last row, so no divider — a trailing rule under the final item
               draws a line to nothing. */}
-          <ListRow
-            icon="star-outline"
-            iconTone="accent"
-            title={t('settings.rateApp')}
-            subtitle={t('settings.rateAppHint')}
-            onPress={onRateApp}
-          />
+          {SHOWS_STORE ? (
+            <ListRow
+              icon="star-outline"
+              iconTone="accent"
+              title={t('settings.rateApp')}
+              subtitle={t('settings.rateAppHint')}
+              onPress={onRateApp}
+            />
+          ) : null}
         </Card>
       </View>
 

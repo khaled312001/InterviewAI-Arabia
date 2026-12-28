@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.expo/
+android/
+ios/
+*.log
+*.aab
+*.apk
+*.ipa

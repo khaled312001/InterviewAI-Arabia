@@ -1,0 +1,68 @@
+appId: com.interprova.app
+---
+- launchApp:
+    clearState: true
+    permissions: { all: allow }
+- extendedWaitUntil: { visible: { id: onboarding-cta }, timeout: 60000 }
+- waitForAnimationToEnd
+- takeScreenshot: 01-onboarding
+- tapOn: 'New here\? Create an account'
+- extendedWaitUntil: { visible: { id: signup-name }, timeout: 15000 }
+- waitForAnimationToEnd
+- takeScreenshot: 02-signup
+- assertNotVisible: '.*Google.*'
+- tapOn: { id: signup-name }
+- inputText: 'Emma Carter'
+- tapOn: { id: signup-email }
+- inputText: 'emma.carter@example.com'
+- tapOn: { id: signup-password }
+- inputText: 'Simulator-2026-only'
+- pressKey: Enter
+- waitForAnimationToEnd
+- runFlow:
+    when: { visible: { id: signup-submit } }
+    commands:
+      - tapOn: { id: signup-submit, optional: true }
+- runFlow:
+    when: { visible: 'Not Now' }
+    commands: [{ tapOn: 'Not Now' }]
+- extendedWaitUntil: { visible: 'Pick a field', timeout: 40000 }
+- waitForAnimationToEnd
+- takeScreenshot: 03-home
+- assertNotVisible: '.*(Buy|Subscribe|EGP).*'
+- tapOn: 'Start a live interview.*'
+- extendedWaitUntil: { visible: 'Interview language.*', timeout: 20000 }
+- waitForAnimationToEnd
+- takeScreenshot: 04-setup
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: 05-setup-more
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: 'Pick a field', timeout: 40000 }
+- tapOn: 'Profile.*'
+- waitForAnimationToEnd
+- takeScreenshot: 06-profile
+- assertNotVisible: '.*(Buy|Subscri|EGP).*'
+- scrollUntilVisible: { element: 'Your balance', direction: DOWN, timeout: 15000 }
+- tapOn: 'Your balance'
+- waitForAnimationToEnd
+- takeScreenshot: 07-balance
+- assertNotVisible: '.*(Buy|Subscri|EGP|Google Pay|Pack).*'
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: 'Pick a field', timeout: 40000 }
+- tapOn: 'Jobs.*'
+- waitForAnimationToEnd
+- takeScreenshot: 08-jobs
+- tapOn: 'Stats.*'
+- waitForAnimationToEnd
+- takeScreenshot: 09-stats
+- tapOn: 'Home.*'
+- scrollUntilVisible: { element: 'Programming.*', direction: DOWN, timeout: 15000 }
+- tapOn: 'Programming.*'
+- waitForAnimationToEnd
+- takeScreenshot: 10-field
+- tapOn: 'Start the session.*'
+- waitForAnimationToEnd
+- takeScreenshot: 11-question

@@ -56,6 +56,7 @@ import * as WebBrowser from 'expo-web-browser';
 import Constants from 'expo-constants';
 
 import { api } from '../api/client';
+import { OFFERS_GOOGLE_SIGN_IN } from '../storeRules';
 
 /*
  * NOT called here.
@@ -188,7 +189,7 @@ export function useGoogleSignIn(onIdToken: (idToken: string) => void): GoogleSig
    * refetch costs nothing.
    */
   useEffect(() => {
-    if (config?.webClientId) configureNativeGoogle(config.webClientId, config.iosClientId);
+    if (OFFERS_GOOGLE_SIGN_IN && config?.webClientId) configureNativeGoogle(config.webClientId, config.iosClientId);
   }, [config?.webClientId, config?.iosClientId]);
 
   /*
@@ -387,7 +388,7 @@ export function useGoogleSignIn(onIdToken: (idToken: string) => void): GoogleSig
      * native sheet needs only the web client id, so it can be available before
      * — or without — an auth-session request being built.
      */
-    available: Boolean(config?.enabled && (useNative || request)),
+    available: OFFERS_GOOGLE_SIGN_IN && Boolean(config?.enabled && (useNative || request)),
     busy,
     failed,
     clearFailure: useCallback(() => setFailed(false), []),

@@ -11,6 +11,7 @@ import {
   Screen, Text, Card, ListRow, Badge, Button, Input, SkeletonCard, SectionHeader,
 } from '../../components';
 import { balanceLabel, formatShortDate } from '../mainShared';
+import { SHOWS_STORE } from '../../storeRules';
 import { careerApi, percentTone, type Overview } from '../career/careerApi';
 import { calendarApi, type CalendarStatus } from '../calendar/calendarApi';
 import {
@@ -166,8 +167,12 @@ export function DashboardScreen({ navigation }: any) {
       </Card>
 
       {/* --------------------------------------------------------- desktop */}
-      <SectionHeader title={t('dashboard.desktop.title')} />
-      <DesktopCard status={desktop} onChange={setDesktop} date={date} />
+      {SHOWS_STORE ? (
+        <>
+          <SectionHeader title={t('dashboard.desktop.title')} />
+          <DesktopCard status={desktop} onChange={setDesktop} date={date} />
+        </>
+      ) : null}
 
       {/* ----------------------------------------------------- phone & web */}
       <SectionHeader title={t('dashboard.apps.title')} />
@@ -182,14 +187,16 @@ export function DashboardScreen({ navigation }: any) {
             divider
           />
         ) : null}
-        <ListRow
-          icon="globe-outline"
-          iconTone="primary"
-          title={t('dashboard.apps.web')}
-          subtitle={`${WEBSITE_URL.replace('https://', '')}/app`}
-          onPress={() => open(`${WEBSITE_URL}/app`)}
-          divider
-        />
+        {SHOWS_STORE ? (
+          <ListRow
+            icon="globe-outline"
+            iconTone="primary"
+            title={t('dashboard.apps.web')}
+            subtitle={`${WEBSITE_URL.replace('https://', '')}/app`}
+            onPress={() => open(`${WEBSITE_URL}/app`)}
+            divider
+          />
+        ) : null}
         <ListRow
           icon="settings-outline"
           iconTone="neutral"

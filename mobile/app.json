@@ -2,7 +2,7 @@
   "expo": {
     "name": "Interprova",
     "slug": "interprova",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "interprova",
@@ -12,18 +12,20 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.interprova.app",
       "buildNumber": "1",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "نحتاج الميكروفون لتسجيل إجاباتك أثناء المقابلة التدريبية.",
-        "NSCameraUsageDescription": "نحتاج الكاميرا لعرض صورتك أثناء المقابلة المباشرة بالفيديو.",
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleDevelopmentRegion": "en"
       }
     },
     "android": {
       "package": "com.interprova.app",
-      "versionCode": 13,
+      "versionCode": 14,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
@@ -52,6 +54,10 @@
       "softwareKeyboardLayoutMode": "resize",
       "allowBackup": false
     },
+    "locales": {
+      "en": "./locales/en.json",
+      "ar": "./locales/ar.json"
+    },
     "web": {
       "bundler": "metro",
       "output": "single",
@@ -65,7 +71,12 @@
     },
     "plugins": [
       "expo-localization",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       [
         "expo-font",
         {
@@ -78,16 +89,16 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "يستخدم \"Interprova\" الكاميرا لعرض صورتك أثناء المقابلة التدريبية ولتسجيلها لمراجعتك أنت فقط.",
-          "microphonePermission": "يستخدم \"Interprova\" الميكروفون لسماع إجاباتك أثناء المقابلة وتحويلها إلى نص لتقييمها.",
+          "cameraPermission": "Interprova uses the camera to show your own video while you practise an interview.",
+          "microphonePermission": "Interprova uses the microphone to hear your answers during an interview and turn them into text.",
           "recordAudioAndroid": true
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "يستخدم \"Interprova\" الميكروفون للتعرّف على إجاباتك أثناء المقابلة.",
-          "speechRecognitionPermission": "يستخدم \"Interprova\" التعرّف على الكلام لتحويل إجاباتك إلى نص وتقييمها.",
+          "microphonePermission": "Interprova uses the microphone to hear your answers during an interview and turn them into text.",
+          "speechRecognitionPermission": "Interprova uses speech recognition to turn your spoken answers into text so they can be scored.",
           "androidSpeechServicePackages": [
             "com.google.android.googlequicksearchbox"
           ]
@@ -96,15 +107,15 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "يحفظ \"Interprova\" تسجيل مقابلتك في معرض الوسائط لتتمكّن من مراجعته.",
-          "savePhotosPermission": "يحفظ \"Interprova\" تسجيل مقابلتك في معرض الوسائط.",
+          "photosPermission": "Interprova uses the photo you choose only as the photo on your CV.",
+          "savePhotosPermission": "Interprova saves your interview recording to your photo library so you can watch it again.",
           "isAccessMediaLocationEnabled": false
         }
       ],
       [
         "expo-av",
         {
-          "microphonePermission": "يستخدم \"Interprova\" الميكروفون لقياس مستوى صوتك أثناء المقابلة."
+          "microphonePermission": "Interprova uses the microphone to hear your answers during an interview and turn them into text."
         }
       ],
       [
@@ -141,7 +152,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Interprova uses your photo only for the photo on your CV.",
+          "photosPermission": "Interprova uses the photo you choose only as the photo on your CV.",
           "cameraPermission": false,
           "microphonePermission": false
         }

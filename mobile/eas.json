@@ -1,0 +1,14 @@
+{
+  "cli": { "version": ">=16.0.0", "appVersionSource": "local" },
+  "build": {
+    "production": {
+      "distribution": "store",
+      "ios": { "image": "latest" }
+    },
+    "simulator": {
+      "distribution": "internal",
+      "ios": { "simulator": true, "image": "latest" }
+    }
+  },
+  "submit": { "production": {} }
+}

@@ -41,6 +41,8 @@
 
 import { Platform } from 'react-native';
 
+import { OFFERS_GOOGLE_SIGN_IN } from '../storeRules';
+
 export type NativeSignInResult =
   /** Success. Post this to POST /auth/google. */
   | { kind: 'token'; idToken: string }
@@ -60,7 +62,7 @@ function load(): any | null {
   // Web has its own working flow and must not pull in the native module: the
   // require would resolve to a package whose Android/iOS bindings do not exist
   // in a browser, for no benefit.
-  if (Platform.OS === 'web') return cached;
+  if (Platform.OS === 'web' || !OFFERS_GOOGLE_SIGN_IN) return cached;
   try {
     // Deliberately require(), not import: this file is imported by the shared
     // hook, and a static import would make the module a hard dependency of the
