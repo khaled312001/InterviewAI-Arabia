@@ -295,7 +295,7 @@ export default {
     startFailed: 'تعذّر بدء الجلسة. حاول مرة أخرى.',
   },
   interview: {
-    title: 'السؤال {{current}} / {{total}}',
+    title: 'جلسة تدريبية',
     question: 'السؤال',
     yourAnswer: 'اكتب إجابتك هنا...',
     submit: 'إرسال الإجابة',

@@ -261,7 +261,7 @@ export default {
     startFailed: "Couldn't start the session. Please try again.",
   },
   interview: {
-    title: 'Question {{current}} / {{total}}',
+    title: 'Practice session',
     question: 'Question',
     yourAnswer: 'Type your answer here...',
     submit: 'Submit answer',
