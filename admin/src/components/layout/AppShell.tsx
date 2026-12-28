@@ -7,6 +7,7 @@ import { layout } from '../../theme/tokens';
 import { useUi } from '../../store/ui';
 import { useAuth } from '../../store/auth';
 import { can } from '../../lib/permissions';
+import { usePeopleCounts } from '../../features/people/api';
 import { useUnresolvedReportsCount } from '../../features/reports/api';
 import { PageTransition } from '../common/PageTransition';
 import { CommandPalette } from './CommandPalette';
@@ -36,6 +37,8 @@ export function AppShell() {
   // Only fetched for roles that can open the queue.
   const role = useAuth((s) => s.admin?.role);
   const unresolvedReports = useUnresolvedReportsCount(can(role, 'reports.read'));
+
+  const desktopSupport = usePeopleCounts(can(role, 'people.read')).data?.desktopStats?.unreadSupport ?? 0;
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [overlayOpen, setOverlayOpen] = useState(false);
@@ -86,7 +89,7 @@ export function AppShell() {
         onMobileClose={() => setMobileOpen(false)}
         overlayOpen={overlayOpen}
         onOverlayClose={() => setOverlayOpen(false)}
-        badges={{ unresolvedReports }}
+        badges={{ unresolvedReports, desktopSupport }}
       />
 
       <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>

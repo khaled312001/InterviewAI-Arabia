@@ -6,6 +6,7 @@ import type { AdminRole } from '../store/auth';
  * rendered disabled with no explanation.
  */
 export type Action =
+  | 'people.read'
   | 'users.read' | 'users.create' | 'users.write' | 'users.delete'
   | 'questions.read' | 'questions.write' | 'questions.delete'
   | 'categories.read' | 'categories.write' | 'categories.delete'
@@ -26,6 +27,8 @@ const ALL: AdminRole[] = ['super_admin', 'moderator', 'content_editor'];
 
 const MATRIX: Record<Action, AdminRole[]> = {
   'analytics.read': ALL,
+  // GET /admin/people and /admin/desktop* are requireAdmin('super_admin').
+  'people.read': ['super_admin'],
   'users.read': ALL,
   // POST /admin/users is requireAdmin('super_admin') — deliberately narrower
   // than users.write, because creating an account mints a credential.

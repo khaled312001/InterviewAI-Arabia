@@ -15,35 +15,21 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
-import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 import { requireUser } from '../middleware/auth.js';
 import { desktopLinkLimiter } from '../middleware/rateLimit.js';
 import { asyncHandler, HttpError } from '../utils/asyncHandler.js';
 import { query, queryOne } from '../db/mysql.js';
+import { desktopConfigured, desktopFetch } from '../services/desktop.js';
 
 const router = Router();
 
 const DOWNLOAD_PATH = '/download/';
 const PRICING_PATH = '/download/pricing/';
 
-function desktopConfigured() {
-  return Boolean(env.MEETING_AI_API_URL && env.MEETING_AI_INTERNAL_SECRET.length >= 32);
-}
-
-/** One call to the desktop server's internal endpoint. Throws on transport errors. */
+/** One account's standing, and its password when given. Throws on transport errors. */
 async function desktopAccount(email, password) {
-  const res = await fetch(`${env.MEETING_AI_API_URL.replace(/\/+$/, '')}/api/internal/account`, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${env.MEETING_AI_INTERNAL_SECRET}`,
-      'content-type': 'application/json',
-      // The desktop server's CSRF gate wants its client header on every POST.
-      'x-requested-with': 'RIC-Desktop',
-    },
-    body: JSON.stringify(password == null ? { email } : { email, password }),
-    signal: AbortSignal.timeout(6000),
-  });
+  const res = await desktopFetch('account', password == null ? { email } : { email, password });
   if (res.status === 429) throw new HttpError(429, 'Too many attempts, try again later', undefined, 'DESKTOP_RATE_LIMITED');
   if (!res.ok) throw new Error(`desktop server ${res.status}`);
   return res.json();

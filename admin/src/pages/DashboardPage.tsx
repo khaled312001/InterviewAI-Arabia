@@ -39,6 +39,10 @@ import {
   useTimeseries,
   type AttentionResponse,
 } from '../features/analytics/api';
+import { usePeopleCounts } from '../features/people/api';
+import { PlatformCounts } from '../features/people/PlatformCounts';
+import { can } from '../lib/permissions';
+import { useAuth } from '../store/auth';
 import { formatNumber, formatYmd, formatYmdShort, LOCALE, TIMEZONE } from '../lib/format';
 import { useDateRange } from '../lib/hooks/useDateRange';
 
@@ -92,6 +96,8 @@ export function DashboardPage() {
   const seriesQ = useTimeseries(range, { enabled });
   const categoriesQ = usePopularCategories(range, { enabled });
   const attentionQ = useAttention();
+  const seesPeople = can(useAuth((s) => s.admin?.role), 'people.read');
+  const peopleQ = usePeopleCounts(seesPeople);
 
   const o = overviewQ.data;
   const busy =
@@ -102,6 +108,7 @@ export function DashboardPage() {
     void seriesQ.refetch();
     void categoriesQ.refetch();
     void attentionQ.refetch();
+    if (seesPeople) void peopleQ.refetch();
   };
 
   const statLoading = overviewQ.isLoading;
@@ -156,6 +163,9 @@ export function DashboardPage() {
   return (
     <>
       {header}
+
+      {/* Everyone, on every product, before the site's own figures below. */}
+      {seesPeople && <PlatformCounts query={peopleQ} />}
 
       {/* Needs your attention — the counts that should pull an operator away
           from the dashboard, each linked to the page that resolves it. */}
@@ -234,7 +244,7 @@ export function DashboardPage() {
         <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
           <StatCard
             index={0}
-            label="إجمالي المستخدمين"
+            label="حسابات الموقع"
             value={o?.totals?.users}
             icon={<PeopleRounded />}
             tone="brand"

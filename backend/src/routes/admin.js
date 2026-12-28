@@ -29,12 +29,16 @@ import {
 } from '../services/push/audience.js';
 import { pushEnabled, sendNotification } from '../services/push/notify.js';
 import { asyncHandler, HttpError } from '../utils/asyncHandler.js';
+import adminDesktopRoutes from './adminDesktop.js';
 
 const router = Router();
 
 // Every successful admin mutation below is recorded in `admin_audit_logs`.
 // One insertion point, so the trail cannot rot when a handler is rewritten.
 router.use(auditAdminMutations());
+
+// Both products in one place: /people and /desktop/*.
+router.use(adminDesktopRoutes);
 
 /* -----------------------------  auth  ----------------------------- */
 
@@ -2002,7 +2006,7 @@ router.get('/analytics/overview', requireAdmin(), asyncHandler(async (req, res) 
   // rather than fourteen separate COUNT round-trips.
   const [users, sessions, answers] = await Promise.all([
     queryOne(
-      `SELECT COUNT(*) AS total,
+      `SELECT SUM(email NOT LIKE 'deleted-%@deleted.interprova.app') AS total,
               SUM(plan = 'premium') AS premiumPlan,
               SUM(plan = 'premium' AND premium_until IS NOT NULL AND premium_until > ?) AS premiumActive,
               SUM(created_at >= ? AND created_at < ?) AS cur,

@@ -26,6 +26,7 @@ import SettingsBrightnessRounded from '@mui/icons-material/SettingsBrightnessRou
 import { useIsFetching } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { layout, radius } from '../../theme/tokens';
+import { signOutOfDesktop } from '../../features/desktop/api';
 import { useAuth } from '../../store/auth';
 import { Mono } from '../common/Mono';
 import { RoleBadge } from '../common/RoleBadge';
@@ -71,7 +72,7 @@ export function Header({ onOpenNav, navControlOpens, onOpenSearch }: HeaderProps
   const theme = useTheme();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { admin, logout } = useAuth();
+  const { admin, token, logout } = useAuth();
   const { mode, setMode } = useColorScheme();
   const isFetching = useIsFetching() > 0;
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -185,6 +186,7 @@ export function Header({ onOpenNav, navControlOpens, onOpenSearch }: HeaderProps
           <Divider />
           <MenuItem
             onClick={() => {
+              if (token && admin?.role === 'super_admin') signOutOfDesktop(token);
               logout();
               navigate('/login');
             }}

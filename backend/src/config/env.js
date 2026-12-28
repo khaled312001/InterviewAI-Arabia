@@ -173,6 +173,10 @@ const schema = z.object({
   // The desktop app's server, read by the customer dashboard (routes/account.js).
   MEETING_AI_API_URL: z.string().optional().default(''),
   MEETING_AI_INTERNAL_SECRET: z.string().optional().default(''),
+  // Where the desktop app's admin page is framed from inside /admin. It must be
+  // a subdomain of this site, or browsers drop its sign-in cookie. Empty: the
+  // API address above.
+  MEETING_AI_ADMIN_URL: z.string().optional().default(''),
 
   /**
    * Google Calendar / Meet / Tasks (routes/calendar.js).

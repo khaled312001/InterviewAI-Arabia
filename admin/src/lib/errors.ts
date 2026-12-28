@@ -62,6 +62,9 @@ const BY_CODE: Record<string, string> = {
   UNKNOWN_CREDENTIAL: 'هذا المفتاح غير معروف',
   INVALID_CREDENTIAL_VALUE: 'القيمة غير صالحة لهذا الحقل',
   CRYPTO_UNAVAILABLE: 'التشفير غير مهيّأ على الخادم — لا يمكن حفظ الأسرار',
+  DESKTOP_UNAVAILABLE: 'سيرفر برنامج ويندوز وماك غير مضبوط على هذا الموقع',
+  DESKTOP_UNREACHABLE: 'سيرفر برنامج ويندوز وماك لا يرد الآن — حاول بعد دقيقة',
+  DESKTOP_NOT_ADMIN: 'بريدك ليس في قائمة مدراء برنامج ويندوز وماك',
   NOT_STORED: 'لا توجد قيمة محفوظة لهذا المفتاح',
 };
 

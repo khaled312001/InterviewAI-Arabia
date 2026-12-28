@@ -14,6 +14,16 @@ import SmartToyRounded from '@mui/icons-material/SmartToyRounded';
 import SpaceDashboardRounded from '@mui/icons-material/SpaceDashboardRounded';
 import CardMembershipRounded from '@mui/icons-material/CardMembershipRounded';
 import QueryStatsRounded from '@mui/icons-material/QueryStatsRounded';
+import CampaignRounded from '@mui/icons-material/CampaignRounded';
+import ForumRounded from '@mui/icons-material/ForumRounded';
+import GroupsRounded from '@mui/icons-material/GroupsRounded';
+import LaptopWindowsRounded from '@mui/icons-material/LaptopWindowsRounded';
+import MemoryRounded from '@mui/icons-material/MemoryRounded';
+import MonitorHeartRounded from '@mui/icons-material/MonitorHeartRounded';
+import QueryStatsOutlined from '@mui/icons-material/QueryStatsOutlined';
+import SecurityRounded from '@mui/icons-material/SecurityRounded';
+import SensorsRounded from '@mui/icons-material/SensorsRounded';
+import { DESKTOP_SECTIONS, desktopPath, type DesktopSection } from '../../features/desktop/sections';
 import type { AdminRole } from '../../store/auth';
 
 export interface NavItem {
@@ -21,7 +31,7 @@ export interface NavItem {
   labelAr: string;
   icon: React.ReactNode;
   roles?: AdminRole[];
-  badge?: 'unresolvedReports';
+  badge?: 'unresolvedReports' | 'desktopSupport';
   featureFlag?: string;
   /** Exact-match only — true for the dashboard root. */
   end?: boolean;
@@ -34,6 +44,17 @@ export interface NavSection {
 }
 
 const ALL: AdminRole[] = ['super_admin', 'moderator', 'content_editor'];
+
+const DESKTOP_ICONS: Record<DesktopSection, React.ReactNode> = {
+  users: <LaptopWindowsRounded />,
+  overview: <MonitorHeartRounded />,
+  live: <SensorsRounded />,
+  support: <ForumRounded />,
+  usage: <QueryStatsOutlined />,
+  ai: <MemoryRounded />,
+  announcements: <CampaignRounded />,
+  security: <SecurityRounded />,
+};
 
 /**
  * The `roles` array here is reused by RequireRole on the route, so nav
@@ -50,8 +71,22 @@ export const navSections: NavSection[] = [
   },
   {
     id: 'people',
-    labelAr: 'المستخدمون',
-    items: [{ path: '/users', labelAr: 'المستخدمون', icon: <PeopleRounded />, roles: ALL }],
+    labelAr: 'العملاء',
+    items: [
+      { path: '/people', labelAr: 'كل العملاء', icon: <GroupsRounded />, roles: ['super_admin'] },
+      { path: '/users', labelAr: 'حسابات الموقع والموبايل', icon: <PeopleRounded />, roles: ALL },
+    ],
+  },
+  {
+    id: 'desktop',
+    labelAr: 'برنامج ويندوز وماك',
+    items: DESKTOP_SECTIONS.map((s) => ({
+      path: desktopPath(s.key),
+      labelAr: s.labelAr,
+      icon: DESKTOP_ICONS[s.key],
+      roles: ['super_admin'] as AdminRole[],
+      badge: s.key === 'support' ? ('desktopSupport' as const) : undefined,
+    })),
   },
   {
     // Its own section rather than an item under المستخدمون: this is the one

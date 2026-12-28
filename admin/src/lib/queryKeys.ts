@@ -32,6 +32,14 @@ export const qk = {
     sessions: (id: string, params: QueryParams) =>
       ['admin', 'users', id, 'sessions', params] as const,
   },
+  /** Site and desktop accounts as one list (GET /admin/people). */
+  people: {
+    all: () => ['admin', 'people'] as const,
+    list: (params: QueryParams) => ['admin', 'people', 'list', params] as const,
+  },
+  desktop: {
+    frame: () => ['admin', 'desktop', 'frame'] as const,
+  },
   questions: {
     list: (params: QueryParams) => ['admin', 'questions', 'list', params] as const,
   },

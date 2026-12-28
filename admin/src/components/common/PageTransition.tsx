@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import Box from '@mui/material/Box';
 import { useLocation } from 'react-router-dom';
+import { DESKTOP_ROOT } from '../../features/desktop/sections';
 import { usePrefersReducedMotion } from '../../lib/hooks/usePrefersReducedMotion';
 
 /**
@@ -18,7 +19,8 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
   return (
     <Box
-      key={pathname}
+      // The desktop sections share one frame; remounting would load it again.
+      key={pathname.startsWith(`${DESKTOP_ROOT}/`) ? DESKTOP_ROOT : pathname}
       sx={(t) => ({
         // Owns the vertical rhythm between page sections, so pages never put
         // margins on their children.

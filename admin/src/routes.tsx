@@ -8,6 +8,8 @@ import type { AdminRole } from './store/auth';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { DesktopPage } from './pages/DesktopPage';
+import { PeoplePage } from './pages/PeoplePage';
 import { UsersPage } from './pages/UsersPage';
 import { UserDetailPage } from './pages/UserDetailPage';
 import { QuestionsPage } from './pages/QuestionsPage';
@@ -52,6 +54,10 @@ export function AppRoutes() {
       >
         <Route path="/" element={guard(ALL, <DashboardPage />)} />
         <Route path="/analytics" element={guard(ALL, <AnalyticsPage />)} />
+
+        <Route path="/people" element={guard(['super_admin'], <PeoplePage />)} />
+        <Route path="/desktop" element={<Navigate to="/desktop/users" replace />} />
+        <Route path="/desktop/:section" element={guard(['super_admin'], <DesktopPage />)} />
 
         <Route path="/users" element={guard(ALL, <UsersPage />)} />
         <Route path="/users/:id" element={guard(ALL, <UserDetailPage />)} />

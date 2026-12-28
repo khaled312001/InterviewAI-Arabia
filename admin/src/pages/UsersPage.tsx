@@ -240,8 +240,8 @@ export function UsersPage() {
   return (
     <>
       <PageHeader
-        title="المستخدمون"
-        description="ابحث عن حساب، افتح تفاصيله، وأدِر خطته وحالته."
+        title="حسابات الموقع والموبايل"
+        description="ابحث عن حساب، افتح تفاصيله، وأدِر خطته وحالته. حسابات برنامج ويندوز وماك في «عملاء البرنامج»."
         icon={<PeopleAltRounded />}
         actions={
           <Can action="users.create">
