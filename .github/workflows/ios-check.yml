@@ -8,6 +8,9 @@ on:
     inputs:
       app_run:
         description: Reuse the app built by this run instead of building again
+      intel:
+        description: Use the Intel machines, which are free when the others are full
+        type: boolean
   push:
     branches: [main]
     paths:
@@ -20,14 +23,14 @@ permissions:
   actions: read
 
 concurrency:
-  group: ios-check
+  group: ios-check-${{ inputs.intel && 'intel' || 'arm' }}
   cancel-in-progress: true
 
 jobs:
   build:
     if: ${{ !inputs.app_run }}
-    runs-on: macos-15
-    timeout-minutes: 40
+    runs-on: ${{ inputs.intel && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -65,8 +68,8 @@ jobs:
       matrix:
         # The same size on the oldest and the newest system the runner has.
         phone: ['iPhone 16 Pro Max', 'iPhone 17 Pro Max']
-    runs-on: macos-15
-    timeout-minutes: 45
+    runs-on: ${{ inputs.intel && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 60
     env:
       DATABASE_URL: mysql://sim:sim@127.0.0.1:3306/interprova
       JWT_SECRET: simulator-only-not-a-secret-0123456789abcdef
@@ -92,7 +95,13 @@ jobs:
 
       - name: Tools
         run: |
-          brew install mysql >/dev/null &
+          # Homebrew has no ready-made MySQL for Intel and would compile it.
+          if [ "$(uname -m)" = x86_64 ]; then
+            curl -fsSL https://cdn.mysql.com/archives/mysql-8.4/mysql-8.4.7-macos15-x86_64.tar.gz | tar -xz -C "$RUNNER_TEMP" &
+            echo "$RUNNER_TEMP/mysql-8.4.7-macos15-x86_64/bin" >> "$GITHUB_PATH"
+          else
+            brew install mysql >/dev/null &
+          fi
           curl -fsSL "https://get.maestro.mobile.dev" | bash >/dev/null &
           wait
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
@@ -100,7 +109,13 @@ jobs:
       - name: Backend with sample data
         working-directory: backend
         run: |
-          mysql.server start
+          if [ "$(uname -m)" = x86_64 ]; then
+            mysqld --initialize-insecure --datadir="$RUNNER_TEMP/db" 2>/dev/null
+            nohup mysqld --datadir="$RUNNER_TEMP/db" --socket=/tmp/mysql.sock > "$RUNNER_TEMP/mysqld.log" 2>&1 &
+            for i in $(seq 1 60); do mysqladmin -uroot ping >/dev/null 2>&1 && break; sleep 1; done
+          else
+            mysql.server start
+          fi
           mysql -uroot -e "CREATE DATABASE interprova CHARACTER SET utf8mb4; CREATE USER 'sim'@'%' IDENTIFIED BY 'sim'; GRANT ALL ON *.* TO 'sim'@'%'"
           mysql -usim -psim -h127.0.0.1 -e "SELECT 1" >/dev/null
           npm ci --no-audit --no-fund
